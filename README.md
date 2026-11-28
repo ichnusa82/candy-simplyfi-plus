@@ -218,9 +218,13 @@ colors:
 
 ![Card con il controllo remoto attivo](images/card_controllo_remoto.png)
 
+![Lavastoviglie animata: lavaggio e asciugatura](images/lavastoviglie_animata.gif)
+
+![La lavastoviglie disegnata nei vari stati](images/lavastoviglie_stati.png)
+
 *Le immagini sono state generate con dati di esempio.*
 
-La card mostra stato e fase, programma evidenziato, tempo residuo e ora di fine, barra di avanzamento animata, potenza, energia e costo del ciclo, avvisi (porta aperta, sale, brillantante, TABS, Smart Door, errori) e il promemoria di pulizia del filtro. Con il controllo remoto attivo basta toccare un programma per sceglierlo, attivare o togliere **TABS** e **Smart Door**, regolare il **ritardo** con − e + (a passi di 30 minuti) e premere **Avvia** (o **Ferma** durante il lavaggio): la card chiede sempre conferma. Segue il tema chiaro/scuro e la lingua di Home Assistant (italiano o inglese).
+La card mostra stato e fase, programma evidenziato, tempo residuo e ora di fine, barra di avanzamento animata, potenza, energia e costo del ciclo, avvisi (porta aperta, sale, brillantante, TABS, Smart Door, errori) e il promemoria di pulizia del filtro. Con il controllo remoto attivo basta toccare un programma per sceglierlo, attivare o togliere **TABS** e **Smart Door**, regolare il **ritardo** con − e + (a passi di 30 minuti) e premere **Avvia** (o **Ferma** durante il lavaggio): la card chiede sempre conferma. La lavastoviglie disegnata accanto ai programmi mostra il display con il tempo residuo e, durante il lavaggio, i piatti con le bolle che salgono; durante l'asciugatura, l'aria calda. Segue il tema chiaro/scuro e la lingua di Home Assistant (italiano o inglese).
 
 ---
 
@@ -264,7 +268,7 @@ Ricavati da prove reali e dal manuale d'uso.
 | Codice | Pannello (`r1`) | Programma | Temperatura | Durata (manuale) | Durata misurata | Energia misurata |
 |---|---|---|---|---|---|---|
 | P8 | 1 | Eco | 45 °C | 3:52 | 3:52 | 0,70 kWh |
-| P2 | 2 | Intensivo | 75 °C | 2:10 | 2:27 * | 1,27 kWh |
+| P2 | 2 | Intensivo | 75 °C | 2:10 | 1:58 (2:27 *) | 1,38 kWh (1,27 *) |
 | P17 | 3 | Notte | 55 °C | 4:00 | — | — |
 | P5 | 4 | Universale | 60 °C | 2:00 | 2:21 * | 0,80 kWh |
 | P16 | 5 | Auto | 55–65 °C | 1:35 | 2:12–2:16 | 0,92 kWh |
@@ -273,7 +277,7 @@ Ricavati da prove reali e dal manuale d'uso.
 | P20 | 8 | Rapido | 50 °C | 0:24 | — | — |
 | P12 | 9 | Prelavaggio | fredda | 0:05 | 0:06 | 0,005 kWh |
 
-\* Con lo **Smart Door** attivo i programmi diversi dall'Eco durano circa **20 minuti in più**. Lo Smart Door apre la porta circa 1 ora prima della fine nell'Eco, e 2 minuti prima della fine negli altri programmi. L'Auto ricalcola la durata in base al carico.
+\* Con lo **Smart Door** attivo i programmi diversi dall'Eco durano circa **20 minuti in più**. Lo Smart Door apre la porta circa 1 ora prima della fine nell'Eco, e 2 minuti prima della fine negli altri programmi. Nell'Intensivo lo Smart Door ha ridotto un po' i consumi (asciugatura a porta socchiusa). L'Auto ricalcola la durata in base al carico.
 
 Valori misurati su un CDIMN 4D622PBE con una presa smart: possono variare con il carico e la temperatura dell'acqua.
 
@@ -301,7 +305,7 @@ Valori misurati su un CDIMN 4D622PBE con una presa smart: possono variare con il
 ## Limitazioni note
 
 - La lavastoviglie **si spegne da sola** dopo 5 minuti senza programma: in quel caso risulta *Spenta*.
-- Avvio, opzioni (TABS, Smart Door), partenza ritardata e arresto da remoto sono verificati con **Prelavaggio** ed **Eco**; gli altri programmi usano lo stesso comando.
+- Avvio, opzioni (TABS, Smart Door), partenza ritardata e arresto da remoto sono verificati con **Prelavaggio**, **Eco** e **Intensivo**, anche su lavaggi completi; gli altri programmi usano lo stesso comando.
 - Una **pausa** da remoto non esiste: la lavastoviglie accetta il comando ma non lo esegue.
 - I codici di programmi e stati sono verificati **solo sul modello testato**.
 - Durante il lavaggio il modulo WiFi a volte non risponde per qualche minuto: il lavaggio resta *in corso*. Se non risponde per più di 30 minuti, il lavaggio viene considerato interrotto.

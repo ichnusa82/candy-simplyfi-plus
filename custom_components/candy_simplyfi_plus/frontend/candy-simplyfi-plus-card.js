@@ -3,7 +3,7 @@
  * Caricata automaticamente dall'integrazione: type: custom:candy-simplyfi-plus-card
  */
 
-const CARD_VERSION = "2.7.0";
+const CARD_VERSION = "2.7.1";
 
 const PROGRAMS = [
   { code: "P8", key: "eco", min: 230, name: "Eco", en: "Eco", icon: "mdi:leaf" },
@@ -198,7 +198,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
   }
 
   /* ---------- lavastoviglie stilizzata ---------- */
-  _dishwasher(kind, doorOpen, rem, startAt) {
+  _dishwasher(kind, doorOpen, rem, startAt, phase) {
     // display: tempo residuo durante il lavaggio, "End" a fine ciclo
     const disp = kind === "running" ? (rem === null ? "--" : (rem >= 60
       ? `${Math.floor(rem / 60)}:${String(Math.round(rem) % 60).padStart(2, "0")}` : `${Math.round(rem)}'`))
@@ -225,14 +225,47 @@ class CandySimplyFiPlusCard extends HTMLElement {
         <rect x="26" y="98" width="28" height="3.5" rx="1.75" class="dw-handle"/>
       </svg>`;
     }
-    const bubbles = kind === "running" ? [[18, 0], [26, 1.3], [34, 0.6], [42, 2.0], [50, 0.3], [58, 1.6], [64, 2.6], [30, 2.9], [46, 1.0]]
-      .map(([x, d]) => `<circle cx="${x}" cy="86" r="${2 + (x % 3) * 0.8}" class="dw-bubble" style="animation-delay:${d}s"/>`)
-      .join("") : "";
+    if (kind === "running") {
+      // in lavaggio: si vedono i piatti attraverso un oblò finto
+      const drying = phase === "drying";
+      const cups = [16, 28, 40, 52].map((x) =>
+        `<path d="M${x} 40 h9 l-1.2 9 h-6.6 z" class="dw-dish"/>`).join("");
+      const plates = [15, 22, 29, 36, 43, 50, 57, 64].map((x) =>
+        `<rect x="${x - 2}" y="64" width="4" height="19" rx="2" class="dw-dish"/>`).join("");
+      let fx;
+      if (drying) {
+        // asciugatura: aria calda che sale ondeggiando
+        fx = [[14, 0], [26, 0.9], [38, 0.3], [50, 1.4], [62, 0.6], [20, 1.9], [44, 2.3], [56, 1.1]]
+          .map(([x, d]) => `<path d="M${x} 92 q4 -5 0 -10 q-4 -5 0 -10" class="dw-air" style="animation-delay:${d}s"/>`)
+          .join("");
+      } else {
+        // lavaggio / risciacquo: bolle che salgono e gocce che cadono dal braccio
+        const bubbles = [[14, 0], [22, 1.3], [30, 0.6], [38, 2.0], [46, 0.3], [54, 1.6], [62, 2.6], [26, 2.9], [50, 1.0], [66, 2.2]]
+          .map(([x, d]) => `<circle cx="${x}" cy="90" r="${1.6 + (x % 3) * 0.7}" class="dw-bubble" style="animation-delay:${d}s"/>`)
+          .join("");
+        const drops = [[18, 0], [32, 0.5], [46, 0.25], [60, 0.75], [25, 1.0], [53, 1.2]]
+          .map(([x, d]) => `<line x1="${x}" y1="56" x2="${x}" y2="60" class="dw-drop" style="animation-delay:${d}s"/>`)
+          .join("");
+        fx = `<g class="dw-arm"><rect x="12" y="55" width="56" height="2.2" rx="1.1" class="dw-armbar"/></g>${drops}${bubbles}`;
+      }
+      return `<svg viewBox="-8 0 96 112" class="dw" aria-hidden="true">
+        <defs><clipPath id="dwclip"><rect x="8" y="34" width="64" height="58" rx="4"/></clipPath></defs>
+        <rect x="4" y="4" width="72" height="100" rx="8" class="dw-body"/>
+        <rect x="8" y="34" width="64" height="58" rx="4" class="dw-inside"/>
+        <g clip-path="url(#dwclip)">
+          ${cups}<line x1="10" y1="51" x2="70" y2="51" class="dw-rack"/>
+          ${plates}<line x1="10" y1="84" x2="70" y2="84" class="dw-rack"/>
+          ${fx}
+        </g>
+        <rect x="8" y="34" width="64" height="58" rx="4" class="dw-glass ${drying ? "warm" : ""}"/>
+        ${panel}
+        <rect x="22" y="26" width="36" height="4" rx="2" class="dw-handle"/>
+        <rect x="10" y="96" width="60" height="4" rx="2" class="dw-plinth"/>
+      </svg>`;
+    }
     return `<svg viewBox="-8 0 96 112" class="dw" aria-hidden="true">
-      <defs><clipPath id="dwclip"><rect x="8" y="34" width="64" height="58" rx="4"/></clipPath></defs>
       <rect x="4" y="4" width="72" height="100" rx="8" class="dw-body"/>
       <rect x="8" y="34" width="64" height="58" rx="4" class="dw-front"/>
-      <g clip-path="url(#dwclip)">${bubbles}</g>
       ${panel}
       <rect x="22" y="26" width="36" height="4" rx="2" class="dw-handle"/>
       <rect x="10" y="96" width="60" height="4" rx="2" class="dw-plinth"/>
@@ -368,7 +401,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
       }).join("") + `</div>`;
       if (this._config.show_dishwasher !== false) {
         const doorOpen = this._st("porta")?.state === "on";
-        programs = `<div class="progwrap">${this._dishwasher(kind, doorOpen, rem, parte)}${programs}</div>`;
+        programs = `<div class="progwrap">${this._dishwasher(kind, doorOpen, rem, parte, key)}${programs}</div>`;
       }
     }
 
@@ -487,11 +520,25 @@ class CandySimplyFiPlusCard extends HTMLElement {
         .dw-plinth { fill: color-mix(in srgb, var(--secondary-text-color) 25%, transparent); }
         .dw-inside { fill: color-mix(in srgb, var(--secondary-text-color) 30%, var(--secondary-background-color)); }
         .dw-rack { stroke: var(--secondary-text-color); stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
-        .dw-dish { fill: var(--card-background-color, #fff); stroke: var(--secondary-text-color); stroke-width: .8; }
+        .dw-dish { fill: #eef2f6; stroke: color-mix(in srgb, var(--secondary-text-color) 70%, transparent); stroke-width: .8; }
         .dw-door { fill: color-mix(in srgb, var(--accent) 10%, var(--card-background-color, #fff));
                    stroke: var(--divider-color, rgba(127,127,127,.35)); stroke-width: 1.5; stroke-linejoin: round; }
         .dw-bubble { fill: color-mix(in srgb, var(--accent) 25%, transparent); stroke: var(--accent); stroke-width: 1.2; opacity: 0;
                      animation: bubble 3.2s ease-in infinite; }
+        .dw-glass { fill: color-mix(in srgb, var(--accent) 14%, transparent);
+                    stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-width: 1.2; }
+        .dw-glass.warm { fill: rgba(255, 152, 0, .12); stroke: rgba(255, 152, 0, .45); }
+        .dw-armbar { fill: var(--secondary-text-color); opacity: .75; }
+        .dw-arm { transform-box: fill-box; transform-origin: center; animation: arm 1.2s ease-in-out infinite alternate; }
+        .dw-drop { stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; opacity: 0;
+                   animation: drop 1.4s linear infinite; }
+        .dw-air { fill: none; stroke: #ff9800; stroke-width: 1.4; stroke-linecap: round; opacity: 0;
+                  animation: air 2.8s ease-in-out infinite; }
+        @keyframes arm { from { transform: scaleX(1); } to { transform: scaleX(.82); } }
+        @keyframes drop { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .9; }
+                          100% { transform: translateY(26px); opacity: 0; } }
+        @keyframes air { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: .85; }
+                         50% { transform: translate(2px, -20px); } 100% { transform: translate(-1px, -42px); opacity: 0; } }
         @keyframes bubble { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .8; }
                             100% { transform: translateY(-52px); opacity: 0; } }
         @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
@@ -550,7 +597,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
         @keyframes sweep { to { transform: translateX(100%); } }
         @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
         @media (prefers-reduced-motion: reduce) {
-          .fill.sweep::after, .badge.pulse ha-icon, .dw-bubble, .dw-led.blink { animation: none; }
+          .fill.sweep::after, .badge.pulse ha-icon, .dw-bubble, .dw-led.blink, .dw-drop, .dw-air, .dw-arm { animation: none; }
         }
       </style>
       <ha-card>

@@ -220,9 +220,13 @@ colors:
 
 ![Card with remote control enabled](images/card_remote_en.png)
 
+![Animated dishwasher: washing and drying](images/lavastoviglie_animata.gif)
+
+![The stylised dishwasher in each state](images/dishwasher_states_en.png)
+
 *Images were generated with sample data.*
 
-The card shows state and phase, the highlighted program, remaining time and end time, an animated progress bar, power, cycle energy and cost, warnings (door open, salt, rinse aid, TABS, Smart Door, errors) and the filter cleaning reminder. With remote control enabled, tap a program to choose it, switch **TABS** and **Smart Door** on or off, set the **delay** with − and + (30-minute steps) and press **Start** (or **Stop** during a wash): the card always asks for confirmation. It follows the Home Assistant light/dark theme and language (Italian or English).
+The card shows state and phase, the highlighted program, remaining time and end time, an animated progress bar, power, cycle energy and cost, warnings (door open, salt, rinse aid, TABS, Smart Door, errors) and the filter cleaning reminder. With remote control enabled, tap a program to choose it, switch **TABS** and **Smart Door** on or off, set the **delay** with − and + (30-minute steps) and press **Start** (or **Stop** during a wash): the card always asks for confirmation. The stylised dishwasher next to the programs shows the remaining time on its display and, during the wash, the dishes with rising bubbles; while drying, warm air. It follows the Home Assistant light/dark theme and language (Italian or English).
 
 ---
 
@@ -266,7 +270,7 @@ Found through real tests and the user manual.
 | Code | Panel (`r1`) | Program | Temperature | Duration (manual) | Measured duration | Measured energy |
 |---|---|---|---|---|---|---|
 | P8 | 1 | Eco | 45 °C | 3:52 | 3:52 | 0.70 kWh |
-| P2 | 2 | Intensive | 75 °C | 2:10 | 2:27 * | 1.27 kWh |
+| P2 | 2 | Intensive | 75 °C | 2:10 | 1:58 (2:27 *) | 1.38 kWh (1.27 *) |
 | P17 | 3 | Night | 55 °C | 4:00 | — | — |
 | P5 | 4 | Universal | 60 °C | 2:00 | 2:21 * | 0.80 kWh |
 | P16 | 5 | Auto | 55–65 °C | 1:35 | 2:12–2:16 | 0.92 kWh |
@@ -275,7 +279,7 @@ Found through real tests and the user manual.
 | P20 | 8 | Rapid | 50 °C | 0:24 | — | — |
 | P12 | 9 | Pre-wash | cold | 0:05 | 0:06 | 0.005 kWh |
 
-\* With **Smart Door** on, programs other than Eco last about **20 minutes longer**. Smart Door opens the door about 1 hour before the end in Eco, and 2 minutes before the end in the other programs. Auto recalculates its duration based on the load.
+\* With **Smart Door** on, programs other than Eco last about **20 minutes longer**. Smart Door opens the door about 1 hour before the end in Eco, and 2 minutes before the end in the other programs. In Intensive, Smart Door slightly reduced the energy used (drying with the door ajar). Auto recalculates its duration based on the load.
 
 Values measured on a CDIMN 4D622PBE with a smart plug: they may vary with the load and the water temperature.
 
@@ -303,7 +307,7 @@ Values measured on a CDIMN 4D622PBE with a smart plug: they may vary with the lo
 ## Known limitations
 
 - The dishwasher **switches itself off** after 5 minutes with no program: it then shows as *Off*.
-- Remote start, options (TABS, Smart Door), delayed start and stop are verified with **Pre-wash** and **Eco**; the other programs use the same command.
+- Remote start, options (TABS, Smart Door), delayed start and stop are verified with **Pre-wash**, **Eco** and **Intensive**, including full washes; the other programs use the same command.
 - A remote **pause** does not exist: the dishwasher accepts the command but does not carry it out.
 - Program and state codes are verified **on the tested model only**.
 - During a wash the WiFi module sometimes stops answering for a few minutes: the wash stays *in progress*. If it does not answer for more than 30 minutes, the wash is considered interrupted.
