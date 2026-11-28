@@ -1,9 +1,6 @@
 {
   "domain": "candy_simplyfi_plus",
   "name": "Candy Simply-Fi Plus",
-  "categories": [
-    "appliances_cleaning"
-  ],
   "codeowners": [
     "@ichnusa82"
   ],
