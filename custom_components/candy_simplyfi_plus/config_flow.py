@@ -39,6 +39,12 @@ async def _async_probe(hass, host: str, manual_key: str | None) -> tuple[dict | 
     return {CONF_HOST: host, CONF_KEY: key, CONF_MODE: mode}, {}
 
 
+# la chiave di cifratura non va mostrata in chiaro nel modulo
+_PASSWORD = selector.TextSelector(
+    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+)
+
+
 def _title(host: str) -> str:
     return f"Candy Simply-Fi Plus ({host})"
 
@@ -66,7 +72,7 @@ class CandyConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_HOST, default=(user_input or {}).get(CONF_HOST, "")): str,
-                vol.Optional(CONF_KEY, default=(user_input or {}).get(CONF_KEY, "")): str,
+                vol.Optional(CONF_KEY, default=(user_input or {}).get(CONF_KEY, "")): _PASSWORD,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
@@ -90,7 +96,7 @@ class CandyConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_HOST, default=(user_input or entry.data).get(CONF_HOST, "")): str,
-                vol.Optional(CONF_KEY, default=(user_input or {}).get(CONF_KEY, "")): str,
+                vol.Optional(CONF_KEY, default=(user_input or {}).get(CONF_KEY, "")): _PASSWORD,
             }
         )
         return self.async_show_form(
