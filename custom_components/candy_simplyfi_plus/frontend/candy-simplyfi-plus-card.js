@@ -3,7 +3,16 @@
  * Caricata automaticamente dall'integrazione: type: custom:candy-simplyfi-plus-card
  */
 
-const CARD_VERSION = "2.7.1";
+const CARD_VERSION = "2.7.2";
+
+// escape HTML: ogni valore dinamico (stati, attributi, configurazione) passa da qui
+// prima di finire nel markup, così non viene mai interpretato come HTML
+const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ESC_MAP[ch]);
+
+// colori dalla configurazione: finiscono dentro <style>, quindi niente caratteri che chiudono la regola o il tag
+const cssColor = (v, fallback) =>
+  (typeof v === "string" && /^[#\w\s(),.%+\-]+$/.test(v) ? v : fallback);
 
 const PROGRAMS = [
   { code: "P8", key: "eco", min: 230, name: "Eco", en: "Eco", icon: "mdi:leaf" },
@@ -101,7 +110,9 @@ class CandySimplyFiPlusCard extends HTMLElement {
 
   setConfig(config) {
     this._config = { show_programs: true, ...config };
-    this._colors = { ...DEFAULT_COLORS, ...(config.colors || {}) };
+    const custom = config.colors || {};
+    this._colors = Object.fromEntries(Object.entries(DEFAULT_COLORS)
+      .map(([k, def]) => [k, cssColor(custom[k], def)]));
     this._sig = null;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     if (this._hass) this._render();
@@ -208,7 +219,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
       <rect x="4" y="13" width="72" height="8" class="dw-panel"/>
       <circle cx="13" cy="12.5" r="2.6" class="dw-led ${kind === "running" ? "blink" : ""}"/>
       <rect x="40" y="7.5" width="31" height="10" rx="2.5" class="dw-screen"/>
-      <text x="55.5" y="15.3" class="dw-text">${disp}</text>`;
+      <text x="55.5" y="15.3" class="dw-text">${esc(disp)}</text>`;
     if (doorOpen) {
       // porta aperta: si vedono i cestelli con i piatti
       const plates = [16, 24, 32, 40, 48, 56, 64].map((x) =>
@@ -362,18 +373,23 @@ class CandySimplyFiPlusCard extends HTMLElement {
     const consuming = this._st("in_consumo")?.state === "on";
 
     /* riga principale: fase + orario */
-    const errText = err ? this._fmt(err) : `${T.error} ${errCode}`;
-    let phaseLabel = hasError ? errText : lbl(info);
+    // testi dinamici già passati da esc(): codice errore, stato, programma, temperatura, nome
+    const errText = esc(err ? this._fmt(err) : `${T.error} ${errCode}`);
+    let phaseLabel = hasError ? errText : esc(lbl(info));
+    const subText = hasError ? `${T.error} ${esc(errCode)}` : esc(lbl(info));
+    const progHtml = progName ? esc(progName) : "";
+    const tempHtml = progTemp && progTemp !== "-" ? ` ${esc(progTemp)}°C` : "";
+    const nameHtml = esc(this._config.name || T.name);
     let phaseIcon = hasError ? "mdi:alert-circle" : info.icon;
     let right = "";
     if (kind === "off") {
       right = "";
     } else if (kind === "delayed") {
-      right = `<div class="time"><span class="cap">${T.starts}</span><b>${parte || "--:--"}</b></div>
-               <div class="time"><span class="cap">${T.ends}</span><b>${fine || "--:--"}</b></div>`;
+      right = `<div class="time"><span class="cap">${T.starts}</span><b>${esc(parte || "--:--")}</b></div>
+               <div class="time"><span class="cap">${T.ends}</span><b>${esc(fine || "--:--")}</b></div>`;
     } else if (kind === "running") {
       right = `<div class="time"><span class="cap">${T.remaining}</span><b>${this._hm(rem)}</b></div>
-               <div class="time"><span class="cap">${T.ends}</span><b>${fine || "--:--"}</b></div>`;
+               <div class="time"><span class="cap">${T.ends}</span><b>${esc(fine || "--:--")}</b></div>`;
     } else if (kind === "finished") {
       right = `<div class="time"><span class="cap">${T.state}</span><b>${T.ready_out}</b></div>`;
     } else if (rem !== null) {
@@ -410,12 +426,12 @@ class CandySimplyFiPlusCard extends HTMLElement {
     const bar = showBar ? `
       <div class="bar"><div class="fill ${kind === "running" ? "sweep" : ""}"
            style="width:${pct === null ? 0 : pct}%"></div></div>
-      <div class="barcap"><span>${progName || ""}</span><span>${pct === null ? "" : pct + "%"}</span></div>` : "";
+      <div class="barcap"><span>${progHtml}</span><span>${pct === null ? "" : pct + "%"}</span></div>` : "";
 
     /* etichette */
     const chips = [];
     const chip = (icon, text, color) =>
-      `<span class="chip" style="--chip:${color}"><ha-icon icon="${icon}"></ha-icon>${text}</span>`;
+      `<span class="chip" style="--chip:${color}"><ha-icon icon="${icon}"></ha-icon>${esc(text)}</span>`;
     if (kind !== "off") {
       if (this._st("porta")?.state === "on") chips.push(chip("mdi:door-open", T.door, c.scheduled));
       if (this._st("manca_sale")?.state === "on") chips.push(chip("mdi:shaker-outline", T.salt, c.error));
@@ -604,9 +620,8 @@ class CandySimplyFiPlusCard extends HTMLElement {
         <div class="head">
           <div class="badge ${kind === "running" ? "pulse" : ""}"><ha-icon icon="mdi:dishwasher"></ha-icon></div>
           <div class="title">
-            <div class="name">${this._config.name || T.name}</div>
-            <div class="sub">${hasError ? T.error + " " + errCode : lbl(info)}${
-              progName && kind !== "off" ? " · " + progName + (progTemp && progTemp !== "-" ? " " + progTemp + "°C" : "") : ""}</div>
+            <div class="name">${nameHtml}</div>
+            <div class="sub">${subText}${progHtml && kind !== "off" ? " · " + progHtml + tempHtml : ""}</div>
           </div>
           ${power}
         </div>
