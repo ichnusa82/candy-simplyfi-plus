@@ -60,12 +60,14 @@ Al momento Candy Simply-Fi Plus è stata provata **solo su questo modello**. Alt
 
 [![Apri il repository nel Marketplace di Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ichnusa82&repository=candy-simplyfi-plus&category=integration)
 
-Premi il pulsante qui sopra: si apre il tuo Home Assistant con il repository già pronto. Premi **Installa** e riavvia.
+Candy Simply-Fi Plus è nell'elenco ufficiale di HACS:
 
-Oppure a mano:
-1. In **Impostazioni → Marketplace** (o HACS sulle versioni precedenti alla 2026.11) apri il menu **⋮ → Repository personalizzati**.
-2. Aggiungi `https://github.com/ichnusa82/candy-simplyfi-plus` con tipo **Integrazione**.
-3. Cerca **Candy Simply-Fi Plus**, installala e riavvia Home Assistant.
+1. In **Impostazioni → Marketplace** (o in HACS sulle versioni precedenti alla 2026.11) cerca **Candy Simply-Fi Plus**.
+2. Premi **Scarica** / **Installa** e riavvia Home Assistant.
+
+Oppure premi il pulsante qui sopra: si apre il tuo Home Assistant direttamente sulla pagina dell'integrazione.
+
+Gli aggiornamenti arrivano nel Marketplace come per le altre integrazioni.
 
 ### Manuale
 1. Scarica l'[ultima versione](https://github.com/ichnusa82/candy-simplyfi-plus/releases) e prendi la cartella `custom_components/candy_simplyfi_plus`.
@@ -224,7 +226,7 @@ colors:
 
 *Le immagini sono state generate con dati di esempio.*
 
-La card mostra stato e fase, programma evidenziato, tempo residuo e ora di fine, barra di avanzamento animata, potenza, energia e costo del ciclo, avvisi (porta aperta, sale, brillantante, TABS, Smart Door, errori) e il promemoria di pulizia del filtro. Con il controllo remoto attivo basta toccare un programma per sceglierlo, attivare o togliere **TABS** e **Smart Door**, regolare il **ritardo** con − e + (a passi di 30 minuti) e premere **Avvia** (o **Ferma** durante il lavaggio): la card chiede sempre conferma. La lavastoviglie disegnata accanto ai programmi mostra il display con il tempo residuo e, durante il lavaggio, i piatti con le bolle che salgono; durante l'asciugatura, l'aria calda. Segue il tema chiaro/scuro e la lingua di Home Assistant (italiano o inglese).
+La card mostra stato e fase, programma evidenziato, tempo residuo e ora di fine, barra di avanzamento animata, potenza, energia e costo del ciclo, avvisi (porta aperta, sale, brillantante, TABS, Smart Door, errori) e il promemoria di pulizia del filtro. Con il controllo remoto attivo basta toccare un programma per sceglierlo, attivare o togliere **TABS** e **Smart Door**, regolare il **ritardo** con − e + (a passi di 30 minuti) e premere **Avvia**; durata e ora di fine si aggiornano per il programma scelto (con *~* quando sono stimate) (o **Ferma** durante il lavaggio): la card chiede sempre conferma. La lavastoviglie disegnata accanto ai programmi mostra il display con il tempo residuo e, durante il lavaggio, i piatti con le bolle che salgono; durante l'asciugatura, l'aria calda. Segue il tema chiaro/scuro e la lingua di Home Assistant (italiano o inglese).
 
 ---
 
@@ -269,7 +271,7 @@ Ricavati da prove reali e dal manuale d'uso.
 |---|---|---|---|---|---|---|
 | P8 | 1 | Eco | 45 °C | 3:52 | 3:52 | 0,70 kWh |
 | P2 | 2 | Intensivo | 75 °C | 2:10 | 1:58 (2:27 *) | 1,38 kWh (1,27 *) |
-| P17 | 3 | Notte | 55 °C | 4:00 | — | — |
+| P17 | 3 | Notte | 55 °C | 4:00 | 4:30 * | 0,93 kWh |
 | P5 | 4 | Universale | 60 °C | 2:00 | 2:21 * | 0,80 kWh |
 | P16 | 5 | Auto | 55–65 °C | 1:35 | 2:12–2:16 | 0,92 kWh |
 | P9 | 6 | Delicato | 45 °C | 1:25 | — | — |
@@ -319,7 +321,7 @@ Hai un'altra lavastoviglie Candy simply-Fi? Puoi aiutare ad aggiungerla:
 1. Installa Candy Simply-Fi Plus e fai un lavaggio completo.
 2. Recupera il file `/config/candy_simplyfi_plus_registro.csv`.
 3. Scarica la diagnostica: **Impostazioni → Dispositivi e servizi → Candy Simply-Fi Plus → ⋮ → Scarica diagnostica** (chiave e indirizzo IP sono nascosti).
-4. Apri una [segnalazione](https://github.com/ichnusa82/candy-simplyfi-plus/issues) indicando **modello** (dalla targhetta sul bordo della porta), **programma usato** e allega i file.
+4. Apri una [segnalazione](https://github.com/ichnusa82/candy-simplyfi-plus/issues/new/choose) scegliendo il modulo **Nuovo modello** (o **Il mio modello funziona**, se va già tutto bene): indica il **modello** (dalla targhetta sul bordo della porta), il **programma usato** e allega i file.
 
 ---
 

@@ -60,12 +60,14 @@ So far Candy Simply-Fi Plus has been tested **on this model only**. Other Candy 
 
 [![Open the repository in the Home Assistant Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ichnusa82&repository=candy-simplyfi-plus&category=integration)
 
-Press the button above: your Home Assistant opens with the repository ready. Press **Install** and restart.
+Candy Simply-Fi Plus is in the official HACS list:
 
-Or manually:
-1. In **Settings → Marketplace** (or HACS before 2026.11) open the **⋮ → Custom repositories** menu.
-2. Add `https://github.com/ichnusa82/candy-simplyfi-plus` with type **Integration**.
-3. Search for **Candy Simply-Fi Plus**, install it and restart Home Assistant.
+1. In **Settings → Marketplace** (or in HACS before 2026.11) search for **Candy Simply-Fi Plus**.
+2. Press **Download** / **Install** and restart Home Assistant.
+
+Or press the button above: your Home Assistant opens straight on the integration's page.
+
+Updates show up in the Marketplace like for any other integration.
 
 ### Manual
 1. Download the [latest release](https://github.com/ichnusa82/candy-simplyfi-plus/releases) and take the `custom_components/candy_simplyfi_plus` folder.
@@ -226,7 +228,7 @@ colors:
 
 *Images were generated with sample data.*
 
-The card shows state and phase, the highlighted program, remaining time and end time, an animated progress bar, power, cycle energy and cost, warnings (door open, salt, rinse aid, TABS, Smart Door, errors) and the filter cleaning reminder. With remote control enabled, tap a program to choose it, switch **TABS** and **Smart Door** on or off, set the **delay** with − and + (30-minute steps) and press **Start** (or **Stop** during a wash): the card always asks for confirmation. The stylised dishwasher next to the programs shows the remaining time on its display and, during the wash, the dishes with rising bubbles; while drying, warm air. It follows the Home Assistant light/dark theme and language (Italian or English).
+The card shows state and phase, the highlighted program, remaining time and end time, an animated progress bar, power, cycle energy and cost, warnings (door open, salt, rinse aid, TABS, Smart Door, errors) and the filter cleaning reminder. With remote control enabled, tap a program to choose it, switch **TABS** and **Smart Door** on or off, set the **delay** with − and + (30-minute steps) and press **Start**; duration and end time follow the chosen program (with *~* when estimated) (or **Stop** during a wash): the card always asks for confirmation. The stylised dishwasher next to the programs shows the remaining time on its display and, during the wash, the dishes with rising bubbles; while drying, warm air. It follows the Home Assistant light/dark theme and language (Italian or English).
 
 ---
 
@@ -271,7 +273,7 @@ Found through real tests and the user manual.
 |---|---|---|---|---|---|---|
 | P8 | 1 | Eco | 45 °C | 3:52 | 3:52 | 0.70 kWh |
 | P2 | 2 | Intensive | 75 °C | 2:10 | 1:58 (2:27 *) | 1.38 kWh (1.27 *) |
-| P17 | 3 | Night | 55 °C | 4:00 | — | — |
+| P17 | 3 | Night | 55 °C | 4:00 | 4:30 * | 0.93 kWh |
 | P5 | 4 | Universal | 60 °C | 2:00 | 2:21 * | 0.80 kWh |
 | P16 | 5 | Auto | 55–65 °C | 1:35 | 2:12–2:16 | 0.92 kWh |
 | P9 | 6 | Delicate | 45 °C | 1:25 | — | — |
@@ -321,7 +323,7 @@ Do you own another Candy simply-Fi dishwasher? You can help add it:
 1. Install Candy Simply-Fi Plus and run a full wash.
 2. Get the file `/config/candy_simplyfi_plus_registro.csv`.
 3. Download the diagnostics: **Settings → Devices & services → Candy Simply-Fi Plus → ⋮ → Download diagnostics** (key and IP address are hidden).
-4. Open an [issue](https://github.com/ichnusa82/candy-simplyfi-plus/issues) with the **model** (from the rating plate on the door edge), the **program used**, and attach the files.
+4. Open an [issue](https://github.com/ichnusa82/candy-simplyfi-plus/issues/new/choose) using the **New model** form (or **My model works**, if everything already works): give the **model** (from the rating plate on the door edge), the **program used**, and attach the files.
 
 ---
 

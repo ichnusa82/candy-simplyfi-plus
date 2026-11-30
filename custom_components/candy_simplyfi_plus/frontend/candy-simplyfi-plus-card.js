@@ -3,7 +3,7 @@
  * Caricata automaticamente dall'integrazione: type: custom:candy-simplyfi-plus-card
  */
 
-const CARD_VERSION = "2.7.2";
+const CARD_VERSION = "2.7.3";
 
 // escape HTML: ogni valore dinamico (stati, attributi, configurazione) passa da qui
 // prima di finire nel markup, così non viene mai interpretato come HTML
@@ -14,9 +14,14 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ESC_MAP[ch]);
 const cssColor = (v, fallback) =>
   (typeof v === "string" && /^[#\w\s(),.%+\-]+$/.test(v) ? v : fallback);
 
+// minuti indicati dalla lavastoviglie (misurati sul CDIMN 4D622PBE); con lo Smart Door
+// alcuni programmi durano di più (Intensivo +18, Universale +21, Notte +15; Delicato stimato)
+const SD_EXTRA = { P2: 18, P5: 21, P17: 15, P9: 20 };
+const NO_SMART_DOOR = ["P19", "P20", "P12"];
+
 const PROGRAMS = [
   { code: "P8", key: "eco", min: 230, name: "Eco", en: "Eco", icon: "mdi:leaf" },
-  { code: "P16", key: "auto", min: 95, name: "Auto", en: "Auto", icon: "mdi:refresh-auto" },
+  { code: "P16", key: "auto", min: 135, name: "Auto", en: "Auto", icon: "mdi:refresh-auto" },
   { code: "P2", key: "intensive", min: 130, name: "Intensivo", en: "Intensive", icon: "mdi:pot-steam" },
   { code: "P5", key: "universal", min: 120, name: "Universale", en: "Universal", icon: "mdi:silverware-fork-knife" },
   { code: "P17", key: "night", min: 240, name: "Notte", en: "Night", icon: "mdi:weather-night" },
@@ -402,6 +407,20 @@ class CandySimplyFiPlusCard extends HTMLElement {
     const canStart = remote && this._st("avvia") && !["running", "delayed"].includes(kind) && kind !== "off";
     const canStop = remote && this._st("ferma") && ["running", "delayed"].includes(kind);
     const nextProg = PROGRAMS.find((p) => p.key === nextKey);
+
+    // con il controllo remoto attivo, durata e fine si riferiscono al programma scelto per l'avvio
+    if (canStart && nextProg) {
+      const sdNext = this._st("avvio_smart_door")?.state === "on" && !NO_SMART_DOOR.includes(nextProg.code);
+      const sdNow = this._st("smart_door")?.state === "on";
+      const exact = nextProg.code === progCode && sdNext === sdNow && rem;
+      const est = exact ? rem : nextProg.min + (sdNext ? (SD_EXTRA[nextProg.code] || 0) : 0);
+      const delayH = this._num(this._st("ritardo_avvio")) || 0;
+      const end = new Date(Date.now() + (delayH * 60 + est) * 60000);
+      const endTxt = end.toLocaleTimeString(this._hass.locale?.language || L, { hour: "2-digit", minute: "2-digit" });
+      const approx = exact ? "" : "~";
+      right = `<div class="time"><span class="cap">${T.duration}</span><b>${approx}${esc(this._hm(est))}</b></div>
+               <div class="time"><span class="cap">${T.ends}</span><b>${approx}${esc(endTxt)}</b></div>`;
+    }
 
     /* striscia programmi */
     let programs = "";
