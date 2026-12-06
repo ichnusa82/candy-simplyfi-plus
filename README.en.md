@@ -205,7 +205,7 @@ Optional settings:
 type: custom:candy-simplyfi-plus-card
 name: Dishwasher             # card title
 show_programs: true          # show the program strip
-show_dishwasher: true        # stylised dishwasher next to the programs
+show_dishwasher: true        # dishwasher drawing at the top left
 power_entity: sensor.xxx     # power sensor other than the integration's one
 colors:
   active: "#2E7DD7"          # ready
@@ -228,7 +228,7 @@ colors:
 
 *Images were generated with sample data.*
 
-The card shows state and phase, the highlighted program, remaining time and end time, an animated progress bar, power, cycle energy and cost, warnings (door open, salt, rinse aid, TABS, Smart Door, errors) and the filter cleaning reminder. With remote control enabled, tap a program to choose it, switch **TABS** and **Smart Door** on or off, set the **delay** with − and + (30-minute steps) and press **Start**; duration and end time follow the chosen program (with *~* when estimated) (or **Stop** during a wash): the card always asks for confirmation. The stylised dishwasher next to the programs shows the remaining time on its display and, during the wash, the dishes with rising bubbles; while drying, warm air. It follows the Home Assistant light/dark theme and language (Italian or English).
+The card shows state and phase, the highlighted program, remaining time and end time, an animated progress bar, power, cycle energy and cost, warnings (door open, salt, rinse aid, TABS, Smart Door, errors) and the filter cleaning reminder. With remote control enabled, tap a program to choose it, switch **TABS** and **Smart Door** on or off, set the **delay** with − and + (30-minute steps) and press **Start**; duration and end time follow the chosen program (with *~* when estimated) (or **Stop** during a wash): the card always asks for confirmation. At the top left there is a drawing of the dishwasher: its display shows the remaining time (or the start time, or *End*); during the wash you see the racks with plates and glasses, the spinning spray arm, the water jets and the bubbles; while drying, a warm glow and steam; with the door open, the racks; at the end, sparkling clean dishes. It follows the Home Assistant light/dark theme and language (Italian or English).
 
 ---
 

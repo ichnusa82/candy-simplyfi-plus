@@ -203,7 +203,7 @@ Opzioni facoltative:
 type: custom:candy-simplyfi-plus-card
 name: Lavastoviglie          # titolo della card
 show_programs: true          # mostra la fila dei programmi
-show_dishwasher: true        # lavastoviglie stilizzata accanto ai programmi
+show_dishwasher: true        # disegno della lavastoviglie in alto a sinistra
 power_entity: sensor.xxx     # sensore di potenza diverso da quello dell'integrazione
 colors:
   active: "#2E7DD7"          # pronta
@@ -226,7 +226,7 @@ colors:
 
 *Le immagini sono state generate con dati di esempio.*
 
-La card mostra stato e fase, programma evidenziato, tempo residuo e ora di fine, barra di avanzamento animata, potenza, energia e costo del ciclo, avvisi (porta aperta, sale, brillantante, TABS, Smart Door, errori) e il promemoria di pulizia del filtro. Con il controllo remoto attivo basta toccare un programma per sceglierlo, attivare o togliere **TABS** e **Smart Door**, regolare il **ritardo** con − e + (a passi di 30 minuti) e premere **Avvia**; durata e ora di fine si aggiornano per il programma scelto (con *~* quando sono stimate) (o **Ferma** durante il lavaggio): la card chiede sempre conferma. La lavastoviglie disegnata accanto ai programmi mostra il display con il tempo residuo e, durante il lavaggio, i piatti con le bolle che salgono; durante l'asciugatura, l'aria calda. Segue il tema chiaro/scuro e la lingua di Home Assistant (italiano o inglese).
+La card mostra stato e fase, programma evidenziato, tempo residuo e ora di fine, barra di avanzamento animata, potenza, energia e costo del ciclo, avvisi (porta aperta, sale, brillantante, TABS, Smart Door, errori) e il promemoria di pulizia del filtro. Con il controllo remoto attivo basta toccare un programma per sceglierlo, attivare o togliere **TABS** e **Smart Door**, regolare il **ritardo** con − e + (a passi di 30 minuti) e premere **Avvia**; durata e ora di fine si aggiornano per il programma scelto (con *~* quando sono stimate) (o **Ferma** durante il lavaggio): la card chiede sempre conferma. In alto a sinistra c'è il disegno della lavastoviglie: il display mostra il tempo residuo (o l'ora di partenza, o *End*); durante il lavaggio si vedono i cestelli con piatti e bicchieri, il braccio che gira, i getti d'acqua e le bolle; durante l'asciugatura il bagliore caldo e il vapore; con la porta aperta i cestelli, a fine ciclo i piatti puliti che brillano. Segue il tema chiaro/scuro e la lingua di Home Assistant (italiano o inglese).
 
 ---
 

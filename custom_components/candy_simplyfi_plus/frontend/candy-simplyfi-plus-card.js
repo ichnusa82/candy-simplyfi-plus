@@ -3,7 +3,7 @@
  * Caricata automaticamente dall'integrazione: type: custom:candy-simplyfi-plus-card
  */
 
-const CARD_VERSION = "2.7.3";
+const CARD_VERSION = "2.7.4";
 
 // escape HTML: ogni valore dinamico (stati, attributi, configurazione) passa da qui
 // prima di finire nel markup, così non viene mai interpretato come HTML
@@ -71,7 +71,7 @@ const TEXT = {
     remote: "Controllo remoto", start: "Avvia", stop: "Ferma", start_in: "tra", delay: "Ritardo", now: "subito",
     confirm_start: "Avviare {p} sulla lavastoviglie?", confirm_stop: "Annullare il programma in corso?",
     pick: "Tocca un programma per sceglierlo",
-    ed_name: "Nome", ed_programs: "Mostra programmi", ed_dishwasher: "Mostra la lavastoviglie accanto ai programmi",
+    ed_name: "Nome", ed_programs: "Mostra programmi", ed_dishwasher: "Mostra il disegno della lavastoviglie",
     ed_power: "Sensore di potenza (facoltativo, sostituisce quello dell'integrazione)",
     card_name: "Candy Simply-Fi Plus – Lavastoviglie",
     card_desc: "Stato, programma, avanzamento e consumi della lavastoviglie Candy",
@@ -84,7 +84,7 @@ const TEXT = {
     remote: "Remote control", start: "Start", stop: "Stop", start_in: "in", delay: "Delay", now: "now",
     confirm_start: "Start {p} on the dishwasher?", confirm_stop: "Cancel the running program?",
     pick: "Tap a program to choose it",
-    ed_name: "Name", ed_programs: "Show programs", ed_dishwasher: "Show the dishwasher next to the programs",
+    ed_name: "Name", ed_programs: "Show programs", ed_dishwasher: "Show the dishwasher drawing",
     ed_power: "Power sensor (optional, replaces the integration's one)",
     card_name: "Candy Simply-Fi Plus – Dishwasher",
     card_desc: "State, program, progress and energy of the Candy dishwasher",
@@ -119,6 +119,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
     this._colors = Object.fromEntries(Object.entries(DEFAULT_COLORS)
       .map(([k, def]) => [k, cssColor(custom[k], def)]));
     this._sig = null;
+    if (!this._uid) this._uid = Math.random().toString(36).slice(2, 8);
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     if (this._hass) this._render();
   }
@@ -215,76 +216,110 @@ class CandySimplyFiPlusCard extends HTMLElement {
 
   /* ---------- lavastoviglie stilizzata ---------- */
   _dishwasher(kind, doorOpen, rem, startAt, phase) {
-    // display: tempo residuo durante il lavaggio, "End" a fine ciclo
+    // display: tempo residuo durante il lavaggio, "End" a fine ciclo, ora di partenza se programmata
     const disp = kind === "running" ? (rem === null ? "--" : (rem >= 60
       ? `${Math.floor(rem / 60)}:${String(Math.round(rem) % 60).padStart(2, "0")}` : `${Math.round(rem)}'`))
       : kind === "finished" ? "End" : kind === "delayed" ? (startAt || "--:--").replace(/\s*[AP]\.?\s?M\.?$/i, "") : "";
+    const u = this._uid; // id unici: più card nella stessa pagina
+    const defs = `<defs>
+        <linearGradient id="st${u}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" class="s-steel-a"/><stop offset=".45" class="s-steel-b"/><stop offset="1" class="s-steel-a"/>
+        </linearGradient>
+        <linearGradient id="tub${u}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" class="s-tub-a"/><stop offset=".5" class="s-tub-b"/><stop offset="1" class="s-tub-a"/>
+        </linearGradient>
+        <linearGradient id="pl${u}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#cfd6de"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#c3cbd4"/>
+        </linearGradient>
+        <linearGradient id="gl${u}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".14"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="warm${u}" cx=".5" cy=".75" r=".7">
+          <stop offset="0" stop-color="#ff9800" stop-opacity=".45"/><stop offset="1" stop-color="#ff9800" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="win${u}"><rect x="13" y="40" width="74" height="66" rx="6"/></clipPath>
+      </defs>`;
+    // pannello comandi con display, led e tasti
     const panel = `
-      <rect x="4" y="4" width="72" height="17" rx="7" class="dw-panel"/>
-      <rect x="4" y="13" width="72" height="8" class="dw-panel"/>
-      <circle cx="13" cy="12.5" r="2.6" class="dw-led ${kind === "running" ? "blink" : ""}"/>
-      <rect x="40" y="7.5" width="31" height="10" rx="2.5" class="dw-screen"/>
-      <text x="55.5" y="15.3" class="dw-text">${esc(disp)}</text>`;
+      <rect x="6" y="6" width="88" height="21" rx="6" class="dw-panel"/>
+      ${[13, 20, 27].map((x) => `<circle cx="${x}" cy="16.5" r="1.9" class="dw-btn"/>`).join("")}
+      <circle cx="38" cy="16.5" r="2.3" class="dw-led ${kind === "running" ? "blink" : kind === "delayed" ? "blink slow" : ""}"/>
+      <rect x="55" y="10" width="34" height="13" rx="3" class="dw-screen"/>
+      <text x="72" y="19.6" class="dw-text">${esc(disp)}</text>`;
+    const cabinet = `<rect x="3" y="3" width="94" height="118" rx="10" class="dw-body"/>`;
+    const plinth = `<rect x="10" y="114" width="80" height="4" rx="2" class="dw-plinth"/>`;
+    const handle = `<rect x="32" y="31.5" width="36" height="3.6" rx="1.8" class="dw-handle"/>`;
+    // contenuto dei cestelli (y0 = altezza del cestello superiore, y1 = inferiore)
+    const racks = (y0, y1) => {
+      const tines = (y) => Array.from({ length: 12 }, (_, i) => 18 + i * 6)
+        .map((x) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - 4}" class="dw-tine"/>`).join("");
+      const cups = [20, 32].map((x) => `<path d="M${x - 5} ${y0} h10 l-1.6 -11 h-6.8 z" class="dw-cup"/>`).join("");
+      const glasses = [46, 56].map((x) =>
+        `<path d="M${x - 4.5} ${y0} q0 -9 4.5 -10 q4.5 1 4.5 10 z M${x} ${y0 - 10} v-5 M${x - 3.5} ${y0 - 15} h7" class="dw-glassware"/>`).join("");
+      const bowls = [72].map((x) => `<path d="M${x - 9} ${y0} q9 -13 18 0 z" class="dw-cup"/>`).join("");
+      const plates = [19, 26, 33, 40, 47, 54].map((x, i) =>
+        `<rect x="${x - 2.6}" y="${y1 - 20 + (i % 2) * 3}" width="5.2" height="${20 - (i % 2) * 3}" rx="2.6" class="dw-plate" fill="url(#pl${u})"/>`).join("");
+      const basket = `<rect x="64" y="${y1 - 15}" width="18" height="15" rx="2" class="dw-basket"/>
+        ${[67.5, 72, 76.5, 80].map((x, i) => `<line x1="${x}" y1="${y1 - 15}" x2="${x + (i % 2 ? 1 : -1)}" y2="${y1 - 22 - (i % 2) * 2}" class="dw-cutlery"/>`).join("")}
+        <line x1="64" y1="${y1 - 9}" x2="82" y2="${y1 - 9}" class="dw-tine"/>`;
+      return `${cups}${glasses}${bowls}<line x1="15" y1="${y0}" x2="85" y2="${y0}" class="dw-rack"/>${tines(y0)}
+              ${plates}${basket}<line x1="15" y1="${y1}" x2="85" y2="${y1}" class="dw-rack"/>${tines(y1)}`;
+    };
+
     if (doorOpen) {
-      // porta aperta: si vedono i cestelli con i piatti
-      const plates = [16, 24, 32, 40, 48, 56, 64].map((x) =>
-        `<rect x="${x - 2}" y="58" width="4" height="17" rx="2" class="dw-dish"/>`).join("");
-      const cups = [18, 30, 42, 54].map((x) =>
-        `<path d="M${x} 36 h8 l-1 9 h-6 z" class="dw-dish"/>`).join("");
-      return `<svg viewBox="-8 0 96 112" class="dw" aria-hidden="true">
-        <rect x="4" y="4" width="72" height="84" rx="8" class="dw-body"/>
-        <rect x="9" y="24" width="62" height="62" rx="3" class="dw-inside"/>
-        ${cups}<line x1="11" y1="46" x2="69" y2="46" class="dw-rack"/>
-        ${plates}<line x1="11" y1="76" x2="69" y2="76" class="dw-rack"/>
+      // porta abbassata: si vedono vasca e cestelli
+      return `<svg viewBox="-4 0 108 128" class="dw" aria-hidden="true">${defs}
+        ${cabinet}
+        <rect x="8" y="29" width="84" height="80" rx="4" fill="url(#tub${u})" class="dw-tub"/>
+        ${racks(62, 104)}
         ${panel}
-        <path d="M4 88 H76 L86 106 H-6 Z" class="dw-door"/>
-        <rect x="26" y="98" width="28" height="3.5" rx="1.75" class="dw-handle"/>
+        <path d="M6 109 H94 L102 126 H-2 Z" fill="url(#st${u})" class="dw-door"/>
+        <path d="M14 111 H86 L91 121 H9 Z" class="dw-door-in"/>
       </svg>`;
     }
     if (kind === "running") {
-      // in lavaggio: si vedono i piatti attraverso un oblò finto
       const drying = phase === "drying";
-      const cups = [16, 28, 40, 52].map((x) =>
-        `<path d="M${x} 40 h9 l-1.2 9 h-6.6 z" class="dw-dish"/>`).join("");
-      const plates = [15, 22, 29, 36, 43, 50, 57, 64].map((x) =>
-        `<rect x="${x - 2}" y="64" width="4" height="19" rx="2" class="dw-dish"/>`).join("");
+      const paused = phase === "paused";
       let fx;
       if (drying) {
-        // asciugatura: aria calda che sale ondeggiando
-        fx = [[14, 0], [26, 0.9], [38, 0.3], [50, 1.4], [62, 0.6], [20, 1.9], [44, 2.3], [56, 1.1]]
-          .map(([x, d]) => `<path d="M${x} 92 q4 -5 0 -10 q-4 -5 0 -10" class="dw-air" style="animation-delay:${d}s"/>`)
-          .join("");
+        // asciugatura: bagliore caldo e vapore che sale
+        fx = `<rect x="13" y="40" width="74" height="66" fill="url(#warm${u})" class="dw-warm"/>`
+          + [[22, 0], [34, 1.1], [46, 0.4], [58, 1.7], [70, 0.8], [80, 2.2], [28, 2.6], [64, 2.9]]
+            .map(([x, d]) => `<path d="M${x} 104 q3.5 -5 0 -10 q-3.5 -5 0 -10" class="dw-air" style="animation-delay:${d}s"/>`).join("");
       } else {
-        // lavaggio / risciacquo: bolle che salgono e gocce che cadono dal braccio
-        const bubbles = [[14, 0], [22, 1.3], [30, 0.6], [38, 2.0], [46, 0.3], [54, 1.6], [62, 2.6], [26, 2.9], [50, 1.0], [66, 2.2]]
-          .map(([x, d]) => `<circle cx="${x}" cy="90" r="${1.6 + (x % 3) * 0.7}" class="dw-bubble" style="animation-delay:${d}s"/>`)
-          .join("");
-        const drops = [[18, 0], [32, 0.5], [46, 0.25], [60, 0.75], [25, 1.0], [53, 1.2]]
-          .map(([x, d]) => `<line x1="${x}" y1="56" x2="${x}" y2="60" class="dw-drop" style="animation-delay:${d}s"/>`)
-          .join("");
-        fx = `<g class="dw-arm"><rect x="12" y="55" width="56" height="2.2" rx="1.1" class="dw-armbar"/></g>${drops}${bubbles}`;
+        // lavaggio / risciacquo: braccio che gira, getti d'acqua, bolle e gocce sul vetro
+        const jets = [[22, -9], [32, -5], [42, -2], [58, 2], [68, 5], [78, 9]]
+          .map(([x, dx], i) => `<line x1="${x}" y1="71" x2="${x + dx}" y2="58" class="dw-jet" style="animation-delay:${(i % 3) * 0.18}s"/>`
+            + `<line x1="${x}" y1="74" x2="${x - dx * 0.6}" y2="83" class="dw-jet" style="animation-delay:${((i + 1) % 3) * 0.18}s"/>`).join("");
+        const bubbles = [[18, 0], [27, 1.3], [36, 0.6], [45, 2.0], [54, 0.3], [63, 1.6], [72, 2.6], [81, 0.9], [40, 2.9], [68, 1.1]]
+          .map(([x, d]) => `<circle cx="${x}" cy="104" r="${1.5 + (x % 3) * 0.6}" class="dw-bubble" style="animation-delay:${d}s"/>`).join("");
+        const drips = [[20, 0], [37, 1.4], [61, 0.7], [79, 2.1]]
+          .map(([x, d]) => `<path d="M${x} 44 q1.3 2.2 0 3.4 q-1.3 -1.2 0 -3.4 z" class="dw-drip" style="animation-delay:${d}s"/>`).join("");
+        fx = `${jets}<g class="dw-arm"><rect x="20" y="71" width="60" height="3" rx="1.5" class="dw-armbar"/></g>
+              <circle cx="50" cy="72.5" r="2.8" class="dw-hub"/>${bubbles}${drips}`;
       }
-      return `<svg viewBox="-8 0 96 112" class="dw" aria-hidden="true">
-        <defs><clipPath id="dwclip"><rect x="8" y="34" width="64" height="58" rx="4"/></clipPath></defs>
-        <rect x="4" y="4" width="72" height="100" rx="8" class="dw-body"/>
-        <rect x="8" y="34" width="64" height="58" rx="4" class="dw-inside"/>
-        <g clip-path="url(#dwclip)">
-          ${cups}<line x1="10" y1="51" x2="70" y2="51" class="dw-rack"/>
-          ${plates}<line x1="10" y1="84" x2="70" y2="84" class="dw-rack"/>
-          ${fx}
-        </g>
-        <rect x="8" y="34" width="64" height="58" rx="4" class="dw-glass ${drying ? "warm" : ""}"/>
-        ${panel}
-        <rect x="22" y="26" width="36" height="4" rx="2" class="dw-handle"/>
-        <rect x="10" y="96" width="60" height="4" rx="2" class="dw-plinth"/>
+      return `<svg viewBox="-4 0 108 128" class="dw ${paused ? "paused" : ""}" aria-hidden="true">${defs}
+        ${cabinet}
+        <rect x="6" y="29" width="88" height="83" rx="5" fill="url(#st${u})" class="dw-front"/>
+        <rect x="13" y="40" width="74" height="66" rx="6" fill="url(#tub${u})" class="dw-tub"/>
+        <g clip-path="url(#win${u})">${racks(64, 104)}${fx}</g>
+        <rect x="13" y="40" width="74" height="66" rx="6" fill="url(#gl${u})" class="dw-window ${drying ? "warm" : ""}"/>
+        ${panel}${handle}${plinth}
       </svg>`;
     }
-    return `<svg viewBox="-8 0 96 112" class="dw" aria-hidden="true">
-      <rect x="4" y="4" width="72" height="100" rx="8" class="dw-body"/>
-      <rect x="8" y="34" width="64" height="58" rx="4" class="dw-front"/>
-      ${panel}
-      <rect x="22" y="26" width="36" height="4" rx="2" class="dw-handle"/>
-      <rect x="10" y="96" width="60" height="4" rx="2" class="dw-plinth"/>
+    // porta chiusa: pronta, programmata, terminata, spenta
+    const sparkle = (x, y, s, d) =>
+      `<path d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z" class="dw-spark" style="animation-delay:${d}s"/>`;
+    const extra = kind === "finished"
+      ? sparkle(30, 60, 8, 0) + sparkle(68, 82, 6, 0.7) + sparkle(44, 96, 4.5, 1.3) + sparkle(76, 50, 4, 1.9)
+      : "";
+    return `<svg viewBox="-4 0 108 128" class="dw ${kind === "off" ? "off" : ""}" aria-hidden="true">${defs}
+      ${cabinet}
+      <rect x="6" y="29" width="88" height="83" rx="5" fill="url(#st${u})" class="dw-front"/>
+      <rect x="6" y="29" width="88" height="83" rx="5" class="dw-tint"/>
+      <path d="M20 40 L34 40 L18 104 L6 104 Z" class="dw-shine"/>
+      ${panel}${handle}${plinth}${extra}
     </svg>`;
   }
 
@@ -381,7 +416,6 @@ class CandySimplyFiPlusCard extends HTMLElement {
     // testi dinamici già passati da esc(): codice errore, stato, programma, temperatura, nome
     const errText = esc(err ? this._fmt(err) : `${T.error} ${errCode}`);
     let phaseLabel = hasError ? errText : esc(lbl(info));
-    const subText = hasError ? `${T.error} ${esc(errCode)}` : esc(lbl(info));
     const progHtml = progName ? esc(progName) : "";
     const tempHtml = progTemp && progTemp !== "-" ? ` ${esc(progTemp)}°C` : "";
     const nameHtml = esc(this._config.name || T.name);
@@ -434,18 +468,13 @@ class CandySimplyFiPlusCard extends HTMLElement {
                   <ha-icon icon="${p.icon}"></ha-icon><span>${pn}</span>
                 </div>`;
       }).join("") + `</div>`;
-      if (this._config.show_dishwasher !== false) {
-        const doorOpen = this._st("porta")?.state === "on";
-        programs = `<div class="progwrap">${this._dishwasher(kind, doorOpen, rem, parte, key)}${programs}</div>`;
-      }
     }
 
     /* barra di avanzamento */
     const showBar = kind === "running" || kind === "finished";
     const bar = showBar ? `
-      <div class="bar"><div class="fill ${kind === "running" ? "sweep" : ""}"
-           style="width:${pct === null ? 0 : pct}%"></div></div>
-      <div class="barcap"><span>${progHtml}</span><span>${pct === null ? "" : pct + "%"}</span></div>` : "";
+      <div class="barrow"><div class="bar"><div class="fill ${kind === "running" ? "sweep" : ""}"
+           style="width:${pct === null ? 0 : pct}%"></div></div><span>${pct === null ? "" : pct + "%"}</span></div>` : "";
 
     /* etichette */
     const chips = [];
@@ -455,8 +484,8 @@ class CandySimplyFiPlusCard extends HTMLElement {
       if (this._st("porta")?.state === "on") chips.push(chip("mdi:door-open", T.door, c.scheduled));
       if (this._st("manca_sale")?.state === "on") chips.push(chip("mdi:shaker-outline", T.salt, c.error));
       if (this._st("manca_brillantante")?.state === "on") chips.push(chip("mdi:water-alert", T.rinse, c.error));
-      if (this._st("tabs")?.state === "on") chips.push(chip("mdi:pill", "TABS", "var(--secondary-text-color)"));
-      if (this._st("smart_door")?.state === "on") chips.push(chip("mdi:door-sliding-open", "Smart Door", "var(--secondary-text-color)"));
+      if (!canStart && this._st("tabs")?.state === "on") chips.push(chip("mdi:pill", "TABS", "var(--secondary-text-color)"));
+      if (!canStart && this._st("smart_door")?.state === "on") chips.push(chip("mdi:door-sliding-open", "Smart Door", "var(--secondary-text-color)"));
     }
     if (consuming) chips.push(chip("mdi:flash", T.consuming, c.running));
     const lang = (this._hass.locale && this._hass.locale.language) || "it";
@@ -483,7 +512,6 @@ class CandySimplyFiPlusCard extends HTMLElement {
       chips.push(chip("mdi:air-filter", n !== null ? `${T.filter} (${n} ${T.washes})` : T.filter, c.scheduled));
     }
 
-    if (remote) chips.unshift(chip("mdi:remote", T.remote, "var(--secondary-text-color)"));
     let actions = "";
     if (canStart && nextProg) {
       const delay = this._num(this._st("ritardo_avvio")) || 0;
@@ -519,138 +547,180 @@ class CandySimplyFiPlusCard extends HTMLElement {
       ? `<div class="power ${consuming ? "on" : ""}"><ha-icon icon="mdi:flash"></ha-icon>${
           pw >= 1000 ? (pw / 1000).toFixed(2) + " kW" : Math.round(pw) + " W"}</div>`
       : "";
+    const remoteIcon = remote
+      ? `<span class="remote" title="${T.remote}"><ha-icon icon="mdi:remote"></ha-icon></span>` : "";
+    const showDw = this._config.show_dishwasher !== false;
+    const visual = showDw
+      ? this._dishwasher(kind, this._st("porta")?.state === "on", rem, parte, key)
+      : `<div class="badge ${kind === "running" ? "pulse" : ""}"><ha-icon icon="mdi:dishwasher"></ha-icon></div>`;
 
     this.shadowRoot.innerHTML = `
       <style>
         :host { --accent: ${accent}; }
-        ha-card { padding: 16px; overflow: hidden; cursor: pointer; }
-        .head { display: flex; align-items: center; gap: 12px; }
-        .badge { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-                 background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); flex: none; }
+        ha-card { padding: 16px; overflow: hidden; cursor: pointer; container-type: inline-size; }
+        /* testata: disegno + stato */
+        .hero { display: flex; gap: 14px; align-items: center; }
+        .hero.small { align-items: flex-start; }
+        .dw { flex: 0 0 104px; width: 104px; height: auto; overflow: visible; }
+        .badge { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none;
+                 background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
         .badge ha-icon { --mdc-icon-size: 24px; }
         .badge.pulse ha-icon { animation: pulse 1.8s ease-in-out infinite; }
-        .title { flex: 1; min-width: 0; }
-        .name { font-size: 16px; font-weight: 500; color: var(--primary-text-color); }
-        .sub { font-size: 13px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .power { display: flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 500;
-                 color: var(--secondary-text-color); }
-        .power ha-icon { --mdc-icon-size: 16px; }
+        .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .top { display: flex; align-items: center; gap: 8px; }
+        .name { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: var(--secondary-text-color);
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .remote { display: inline-flex; color: var(--accent); }
+        .remote ha-icon { --mdc-icon-size: 16px; }
+        .power { display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 500;
+                 color: var(--secondary-text-color); white-space: nowrap; }
+        .power ha-icon { --mdc-icon-size: 15px; }
         .power.on { color: ${c.running}; }
-        .programs { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 4px;
-                    margin-top: 14px; padding: 4px; border-radius: 13px;
-                    background: var(--secondary-background-color); }
-        .progwrap { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
-        .progwrap .programs { flex: 1; margin-top: 0; }
-        .dw { flex: 0 0 78px; width: 78px; height: auto; }
-        .progwrap .programs { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
-        .progwrap .prog span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .dw-body { fill: var(--secondary-background-color); stroke: var(--divider-color, rgba(127,127,127,.35)); stroke-width: 1.5; }
-        .dw-panel { fill: color-mix(in srgb, var(--secondary-text-color) 18%, var(--secondary-background-color)); }
-        .dw-front { fill: color-mix(in srgb, var(--accent) 16%, var(--card-background-color, #fff)); }
-        .dw-screen { fill: #1d1f24; }
-        .dw-text { fill: var(--accent); font: 700 7.5px/1 monospace; text-anchor: middle; }
-        .dw-led { fill: var(--accent); }
-        .dw-led.blink { animation: blink 1.6s ease-in-out infinite; }
-        .dw-handle { fill: color-mix(in srgb, var(--secondary-text-color) 55%, transparent); }
-        .dw-plinth { fill: color-mix(in srgb, var(--secondary-text-color) 25%, transparent); }
-        .dw-inside { fill: color-mix(in srgb, var(--secondary-text-color) 30%, var(--secondary-background-color)); }
-        .dw-rack { stroke: var(--secondary-text-color); stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
-        .dw-dish { fill: #eef2f6; stroke: color-mix(in srgb, var(--secondary-text-color) 70%, transparent); stroke-width: .8; }
-        .dw-door { fill: color-mix(in srgb, var(--accent) 10%, var(--card-background-color, #fff));
-                   stroke: var(--divider-color, rgba(127,127,127,.35)); stroke-width: 1.5; stroke-linejoin: round; }
-        .dw-bubble { fill: color-mix(in srgb, var(--accent) 25%, transparent); stroke: var(--accent); stroke-width: 1.2; opacity: 0;
-                     animation: bubble 3.2s ease-in infinite; }
-        .dw-glass { fill: color-mix(in srgb, var(--accent) 14%, transparent);
-                    stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-width: 1.2; }
-        .dw-glass.warm { fill: rgba(255, 152, 0, .12); stroke: rgba(255, 152, 0, .45); }
-        .dw-armbar { fill: var(--secondary-text-color); opacity: .75; }
-        .dw-arm { transform-box: fill-box; transform-origin: center; animation: arm 1.2s ease-in-out infinite alternate; }
-        .dw-drop { stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; opacity: 0;
-                   animation: drop 1.4s linear infinite; }
-        .dw-air { fill: none; stroke: #ff9800; stroke-width: 1.4; stroke-linecap: round; opacity: 0;
-                  animation: air 2.8s ease-in-out infinite; }
-        @keyframes arm { from { transform: scaleX(1); } to { transform: scaleX(.82); } }
-        @keyframes drop { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .9; }
-                          100% { transform: translateY(26px); opacity: 0; } }
-        @keyframes air { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: .85; }
-                         50% { transform: translate(2px, -20px); } 100% { transform: translate(-1px, -42px); opacity: 0; } }
-        @keyframes bubble { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .8; }
-                            100% { transform: translateY(-52px); opacity: 0; } }
-        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
-        .prog { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-                height: 45px; border-radius: 10px; color: var(--secondary-text-color); font-size: 9px; text-align: center; }
-        .prog ha-icon { --mdc-icon-size: 17px; }
-        .prog.pick { cursor: pointer; }
-        .prog.pick:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-        .prog.next { outline: 1.5px dashed var(--accent); outline-offset: -2px; color: var(--accent); }
-        .actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
-        .actions .hint { font-size: 11px; color: var(--secondary-text-color); }
-        .act { display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 18px; padding: 8px 14px;
-               font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap;
-               cursor: pointer; color: #fff; background: var(--accent); }
-        .act.stop { background: var(--error-color, #db4437); }
-        .act ha-icon { --mdc-icon-size: 18px; }
-        .opt { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; margin-right: 4px; border-radius: 14px;
-               border: 1px solid var(--divider-color, rgba(127,127,127,.35)); background: transparent; cursor: pointer;
-               font-family: inherit; font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; }
-        .opt.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-        .opt:disabled { opacity: .4; cursor: default; }
-        .opt ha-icon { --mdc-icon-size: 14px; }
-        .actions.col { flex-direction: column; align-items: stretch; gap: 10px; }
-        .ctrls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-        .opts { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-        .pickhint { font-size: 11px; color: var(--secondary-text-color); }
-        .act.wide { justify-content: center; padding: 10px 14px; }
-        .delay { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary-text-color); }
-        .delay b { min-width: 46px; text-align: center; color: var(--primary-text-color); font-size: 13px; }
-        .dlabel { display: inline-flex; align-items: center; gap: 3px; }
-        .dlabel ha-icon { --mdc-icon-size: 14px; }
-        .step { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--divider-color, rgba(127,127,127,.35));
-                background: transparent; color: var(--primary-text-color); font: 600 15px/1 sans-serif; cursor: pointer; padding: 0; }
-        .step:disabled { opacity: .35; cursor: default; }
-        .prog.sel { background: var(--card-background-color, #fff); color: var(--accent);
-                    box-shadow: 0 1px 3px rgba(0,0,0,.15); font-weight: 600; }
-        .row { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
-        .phase { flex: 1; display: flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 500; font-size: 15px; min-width: 0; }
+        .phase { display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; font-size: 20px;
+                 line-height: 1.2; min-width: 0; }
+        .phase span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .phase ha-icon { --mdc-icon-size: 20px; flex: none; }
-        .time { display: flex; flex-direction: column; align-items: flex-end; }
-        .time b { font-size: 15px; font-weight: 500; color: var(--primary-text-color); }
-        .cap { font-size: 11px; color: var(--secondary-text-color); }
-        .bar { position: relative; height: 6px; margin-top: 12px; border-radius: 3px; overflow: hidden;
+        .sub { font-size: 13px; color: var(--primary-text-color); opacity: .85;
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .times { display: flex; gap: 18px; margin-top: 6px; }
+        .time { display: flex; flex-direction: column; }
+        .time b { font-size: 18px; font-weight: 500; color: var(--primary-text-color); line-height: 1.15; white-space: nowrap; }
+        .cap { font-size: 11px; color: var(--secondary-text-color); text-transform: uppercase; letter-spacing: .04em; }
+        .barrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--secondary-text-color); }
+        .bar { flex: 1; position: relative; height: 6px; border-radius: 3px; overflow: hidden;
                background: var(--secondary-background-color); }
         .fill { height: 100%; border-radius: 3px; background: var(--accent); position: relative; overflow: hidden;
                 transition: width .6s ease; }
         .fill.sweep::after { content: ""; position: absolute; inset: 0;
                 background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
                 transform: translateX(-100%); animation: sweep 2.2s ease-in-out infinite; }
-        .barcap { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--secondary-text-color); }
+        /* programmi */
+        .programs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+                    margin-top: 14px; padding: 4px; border-radius: 14px; background: var(--secondary-background-color); }
+        @container (min-width: 520px) { .programs { grid-template-columns: repeat(9, 1fr); } }
+        .prog { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0;
+                height: 46px; border-radius: 10px; color: var(--secondary-text-color); font-size: 10px; text-align: center; }
+        .prog span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+        .prog ha-icon { --mdc-icon-size: 18px; }
+        .prog.sel { background: var(--card-background-color, #fff); color: var(--accent);
+                    box-shadow: 0 1px 3px rgba(0,0,0,.18); font-weight: 600; }
+        .prog.pick { cursor: pointer; transition: background .15s; }
+        .prog.pick:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+        .prog.next { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-weight: 600; }
+        /* etichette */
         .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
         .chips:empty { display: none; }
-        .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 12px; font-size: 12px;
+        .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; font-size: 12px;
                 color: var(--chip); background: color-mix(in srgb, var(--chip) 14%, transparent); }
         .chip ha-icon { --mdc-icon-size: 14px; }
+        /* comandi */
+        .actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+        .actions.col { flex-direction: column; align-items: stretch; gap: 10px; padding-top: 12px;
+                       border-top: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
+        .ctrls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+        .opts { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+        .opt { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 16px;
+               border: 1px solid var(--divider-color, rgba(127,127,127,.35)); background: transparent; cursor: pointer;
+               font-family: inherit; font-size: 12px; font-weight: 500; color: var(--secondary-text-color); white-space: nowrap; }
+        .opt.on { border-color: transparent; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+        .opt:disabled { opacity: .4; cursor: default; }
+        .opt ha-icon { --mdc-icon-size: 15px; }
+        .pickhint { font-size: 11px; color: var(--secondary-text-color); }
+        .delay { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border-radius: 18px;
+                 background: var(--secondary-background-color); font-size: 12px; color: var(--secondary-text-color); }
+        .delay b { min-width: 52px; text-align: center; color: var(--primary-text-color); font-size: 13px; font-weight: 500; }
+        .dlabel { display: inline-flex; align-items: center; gap: 3px; padding-left: 8px; }
+        .dlabel ha-icon { --mdc-icon-size: 15px; }
+        .step { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--card-background-color, #fff);
+                color: var(--primary-text-color); font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1;
+                cursor: pointer; padding: 0; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+        .step:disabled { opacity: .35; cursor: default; box-shadow: none; }
+        .act { display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 20px; padding: 9px 16px;
+               font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap;
+               cursor: pointer; color: #fff; background: var(--accent); }
+        .act.wide { justify-content: center; padding: 12px 16px; border-radius: 14px; }
+        .act.stop { background: var(--error-color, #db4437); }
+        .act ha-icon { --mdc-icon-size: 18px; }
+        .actions .hint { display: none; }
+        /* disegno della lavastoviglie */
+        .s-steel-a { stop-color: color-mix(in srgb, var(--primary-text-color) 13%, var(--card-background-color, #fff)); }
+        .s-steel-b { stop-color: color-mix(in srgb, var(--primary-text-color) 24%, var(--card-background-color, #fff)); }
+        .s-tub-a { stop-color: color-mix(in srgb, var(--primary-text-color) 22%, var(--card-background-color, #fff)); }
+        .s-tub-b { stop-color: color-mix(in srgb, var(--primary-text-color) 34%, var(--card-background-color, #fff)); }
+        .dw-body { fill: color-mix(in srgb, var(--primary-text-color) 8%, var(--card-background-color, #fff));
+                   stroke: color-mix(in srgb, var(--primary-text-color) 22%, transparent); stroke-width: 1.2; }
+        .dw-panel { fill: color-mix(in srgb, var(--primary-text-color) 30%, var(--card-background-color, #fff)); }
+        .dw-btn { fill: color-mix(in srgb, var(--primary-text-color) 55%, transparent); }
+        .dw-screen { fill: #15171b; stroke: rgba(0,0,0,.4); stroke-width: .6; }
+        .dw-text { fill: var(--accent); font: 700 8px/1 ui-monospace, monospace; text-anchor: middle; letter-spacing: .3px; }
+        .dw-led { fill: var(--accent); filter: drop-shadow(0 0 1.5px var(--accent)); }
+        .dw-led.blink { animation: blink 1.6s ease-in-out infinite; }
+        .dw-led.slow { animation-duration: 3s; }
+        .dw.off .dw-led { fill: color-mix(in srgb, var(--primary-text-color) 30%, transparent); filter: none; }
+        .dw-front { stroke: color-mix(in srgb, var(--primary-text-color) 18%, transparent); stroke-width: .8; }
+        .dw-tint { fill: color-mix(in srgb, var(--accent) 10%, transparent); }
+        .dw.off .dw-tint { fill: transparent; }
+        .dw-shine { fill: #fff; opacity: .07; }
+        .dw-handle { fill: color-mix(in srgb, var(--primary-text-color) 40%, transparent); }
+        .dw-plinth { fill: color-mix(in srgb, var(--primary-text-color) 25%, transparent); }
+        .dw-tub { stroke: color-mix(in srgb, var(--primary-text-color) 25%, transparent); stroke-width: .8; }
+        .dw-rack { stroke: color-mix(in srgb, var(--primary-text-color) 60%, transparent); stroke-width: 1.6; stroke-linecap: round; }
+        .dw-tine { stroke: color-mix(in srgb, var(--primary-text-color) 45%, transparent); stroke-width: .9; stroke-linecap: round; }
+        .dw-plate { stroke: rgba(80, 90, 105, .45); stroke-width: .6; }
+        .dw-cup { fill: #e9eef3; stroke: rgba(80, 90, 105, .5); stroke-width: .7; }
+        .dw-glassware { fill: rgba(200, 230, 255, .35); stroke: rgba(200, 225, 245, .85); stroke-width: .8; stroke-linecap: round; }
+        .dw-basket { fill: color-mix(in srgb, var(--primary-text-color) 18%, transparent);
+                     stroke: color-mix(in srgb, var(--primary-text-color) 55%, transparent); stroke-width: .9; }
+        .dw-cutlery { stroke: #c9d1da; stroke-width: 1.6; stroke-linecap: round; }
+        .dw-window { stroke: color-mix(in srgb, var(--accent) 55%, transparent); stroke-width: 1.4; }
+        .dw-window.warm { stroke: rgba(255, 152, 0, .6); }
+        .dw-door { stroke: color-mix(in srgb, var(--primary-text-color) 25%, transparent); stroke-width: 1; stroke-linejoin: round; }
+        .dw-door-in { fill: color-mix(in srgb, var(--primary-text-color) 10%, transparent); }
+        .dw-armbar { fill: color-mix(in srgb, var(--primary-text-color) 70%, transparent); }
+        .dw-hub { fill: color-mix(in srgb, var(--primary-text-color) 80%, transparent); }
+        .dw-arm { transform-box: fill-box; transform-origin: center; animation: arm 1.1s ease-in-out infinite alternate; }
+        .dw-jet { stroke: var(--accent); stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 2.5 3; opacity: .85;
+                  animation: jet .5s linear infinite; }
+        .dw-bubble { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent); stroke-width: .9; opacity: 0;
+                     animation: bubble 3.2s ease-in infinite; }
+        .dw-drip { fill: color-mix(in srgb, var(--accent) 60%, #fff); opacity: 0; animation: drip 3s ease-in infinite; }
+        .dw-air { fill: none; stroke: #ffa726; stroke-width: 1.3; stroke-linecap: round; opacity: 0;
+                  animation: air 2.8s ease-in-out infinite; }
+        .dw-warm { animation: glow 3s ease-in-out infinite; }
+        .dw-spark { fill: var(--accent); opacity: 0; transform-box: fill-box; transform-origin: center;
+                    animation: twinkle 2.6s ease-in-out infinite; }
+        .dw.paused * { animation-play-state: paused !important; }
+        @keyframes arm { from { transform: scaleX(1); } to { transform: scaleX(.18); } }
+        @keyframes jet { to { stroke-dashoffset: -11; } }
+        @keyframes bubble { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .85; }
+                            100% { transform: translateY(-58px); opacity: 0; } }
+        @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .9; }
+                          80% { opacity: .7; } 100% { transform: translateY(56px); opacity: 0; } }
+        @keyframes air { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: .85; }
+                         50% { transform: translate(2px, -22px); } 100% { transform: translate(-1px, -46px); opacity: 0; } }
+        @keyframes glow { 0%,100% { opacity: .7; } 50% { opacity: 1; } }
+        @keyframes twinkle { 0%,100% { opacity: 0; transform: scale(.4) rotate(0deg); }
+                             45% { opacity: .95; transform: scale(1) rotate(20deg); } 70% { opacity: 0; } }
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
         @keyframes sweep { to { transform: translateX(100%); } }
         @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
         @media (prefers-reduced-motion: reduce) {
-          .fill.sweep::after, .badge.pulse ha-icon, .dw-bubble, .dw-led.blink, .dw-drop, .dw-air, .dw-arm { animation: none; }
+          .fill.sweep::after, .badge.pulse ha-icon, .dw * { animation: none !important; }
+          .dw-bubble, .dw-drip, .dw-air, .dw-spark { opacity: 0; }
         }
       </style>
       <ha-card>
-        <div class="head">
-          <div class="badge ${kind === "running" ? "pulse" : ""}"><ha-icon icon="mdi:dishwasher"></ha-icon></div>
-          <div class="title">
-            <div class="name">${nameHtml}</div>
-            <div class="sub">${subText}${progHtml && kind !== "off" ? " · " + progHtml + tempHtml : ""}</div>
+        <div class="hero ${showDw ? "" : "small"}">
+          ${visual}
+          <div class="info">
+            <div class="top"><div class="name">${nameHtml}</div>${remoteIcon}${power}</div>
+            <div class="phase"><ha-icon icon="${phaseIcon}"></ha-icon><span>${phaseLabel}</span></div>
+            ${progHtml && kind !== "off" ? `<div class="sub">${progHtml}${tempHtml}</div>` : ""}
+            ${right ? `<div class="times">${right}</div>` : ""}
+            ${bar}
           </div>
-          ${power}
         </div>
         ${programs}
-        ${kind === "off" ? "" : `
-        <div class="row">
-          <div class="phase"><ha-icon icon="${phaseIcon}"></ha-icon><span>${phaseLabel}</span></div>
-          ${right}
-        </div>`}
-        ${bar}
         <div class="chips">${chips.join("")}</div>
         ${actions}
       </ha-card>`;
