@@ -3,6 +3,21 @@
     "step": {
       "user": {
         "title": "Candy Simply-Fi Plus",
+        "description": "Come vuoi aggiungere la lavastoviglie? Per la ricerca automatica deve essere **accesa** e collegata al WiFi.",
+        "menu_options": {
+          "scan": "🔍 Cerca nella rete",
+          "manual": "✏️ Inserisci l'indirizzo IP"
+        }
+      },
+      "pick": {
+        "title": "Lavastoviglie trovate",
+        "description": "Trovate: {count}. Scegli quella da aggiungere: la chiave di cifratura viene ricavata in automatico.",
+        "data": {
+          "host": "Indirizzo IP"
+        }
+      },
+      "manual": {
+        "title": "Inserisci l'indirizzo IP",
         "description": "Inserisci l'indirizzo IP della lavastoviglie Candy simply-Fi. La chiave di cifratura viene ricavata automaticamente: compilala solo se la conosci già.",
         "data": {
           "host": "Indirizzo IP",
@@ -21,7 +36,8 @@
     "error": {
       "cannot_connect": "Lavastoviglie non raggiungibile: accendila e controlla l'IP",
       "invalid_key": "Dati cifrati: chiave non trovata o errata",
-      "unknown": "Errore imprevisto, controlla il log"
+      "unknown": "Errore imprevisto, controlla il log",
+      "not_found": "Nessuna lavastoviglie trovata nella rete: controlla che sia accesa e collegata al WiFi, oppure inserisci l'IP a mano"
     },
     "abort": {
       "already_configured": "Questa lavastoviglie è già configurata",

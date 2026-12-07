@@ -31,6 +31,7 @@ So far Candy Simply-Fi Plus has been tested **on this model only**. Other Candy 
 ## Features
 
 - 🔌 **Local network only**: no cloud, no account, works without internet
+- 🔍 **Automatic discovery**: finds the dishwasher on your network by itself, no need to look up its IP on the router
 - 🔐 **Automatic encryption handling**: detects whether the dishwasher encrypts its data and recovers the key by itself
 - 📊 **Sensors**: wash state and phase, program, remaining time, end time, progress, delayed start, door, salt, rinse aid, options, errors
 - 🃏 **Built-in dashboard card**: installed automatically together with the integration
@@ -80,8 +81,10 @@ Updates show up in the Marketplace like for any other integration.
 
 1. **Switch the dishwasher on**: when it is off, the WiFi module does not respond.
 2. Go to **Settings → Devices & services → Add integration → Candy Simply-Fi Plus**.
-3. Enter the dishwasher's **IP address**.
-4. Leave the **key** field empty: if the data is encrypted, the key is recovered automatically.
+3. Choose **🔍 Search the network**: the integration tries the addresses of Home Assistant's network and lists the Candy dishwashers it finds (it takes 10–30 seconds). Pick yours and confirm.
+4. Or choose **✏️ Enter the IP address** and type the dishwasher's IP. Leave the **key** field empty: if the data is encrypted, the key is recovered automatically.
+
+> If the search finds nothing: make sure the dishwasher is switched on and on the same network as Home Assistant. To see what was tried, enable logging with the `logger.set_level` action → `custom_components.candy_simplyfi_plus: info` and search again.
 
 ### Changing the IP address
 If the dishwasher gets a new IP: **Settings → Devices & services → Candy Simply-Fi Plus → ⋮ → Reconfigure**, enter the new address (with the dishwasher switched on). Entities, statistics and options are kept.

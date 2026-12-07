@@ -3,6 +3,21 @@
     "step": {
       "user": {
         "title": "Candy Simply-Fi Plus",
+        "description": "How do you want to add the dishwasher? For the automatic search it must be **switched on** and connected to WiFi.",
+        "menu_options": {
+          "scan": "🔍 Search the network",
+          "manual": "✏️ Enter the IP address"
+        }
+      },
+      "pick": {
+        "title": "Dishwashers found",
+        "description": "Found: {count}. Choose the one to add: the encryption key is detected automatically.",
+        "data": {
+          "host": "IP address"
+        }
+      },
+      "manual": {
+        "title": "Enter the IP address",
         "description": "Enter the IP address of the Candy simply-Fi dishwasher. The encryption key is detected automatically: fill it in only if you already know it.",
         "data": {
           "host": "IP address",
@@ -21,7 +36,8 @@
     "error": {
       "cannot_connect": "Dishwasher not reachable: switch it on and check the IP",
       "invalid_key": "Encrypted data: key not found or wrong",
-      "unknown": "Unexpected error, check the log"
+      "unknown": "Unexpected error, check the log",
+      "not_found": "No dishwasher found on the network: make sure it is switched on and connected to WiFi, or enter the IP address manually"
     },
     "abort": {
       "already_configured": "This dishwasher is already configured",

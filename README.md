@@ -31,6 +31,7 @@ Al momento Candy Simply-Fi Plus è stata provata **solo su questo modello**. Alt
 ## Funzionalità
 
 - 🔌 **Solo rete locale**: nessun cloud, nessun account, funziona anche senza internet
+- 🔍 **Ricerca automatica**: trova da sola la lavastoviglie nella rete, senza dover cercare l'IP sul router
 - 🔐 **Cifratura automatica**: riconosce da sola se la lavastoviglie cifra i dati e ne ricava la chiave
 - 📊 **Sensori**: stato e fase del lavaggio, programma, tempo residuo, ora di fine, avanzamento, partenza ritardata, porta, sale, brillantante, opzioni, errori
 - 🃏 **Card per la dashboard inclusa**: si installa da sola insieme all'integrazione
@@ -80,8 +81,10 @@ Gli aggiornamenti arrivano nel Marketplace come per le altre integrazioni.
 
 1. **Accendi la lavastoviglie**: da spenta il modulo WiFi non risponde.
 2. Vai in **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Candy Simply-Fi Plus**.
-3. Inserisci l'**indirizzo IP** della lavastoviglie.
-4. Lascia vuoto il campo **chiave**: se i dati sono cifrati viene ricavata in automatico.
+3. Scegli **🔍 Cerca nella rete**: l'integrazione prova gli indirizzi della rete di Home Assistant e mostra le lavastoviglie Candy trovate (servono 10–30 secondi). Scegli la tua e conferma.
+4. In alternativa scegli **✏️ Inserisci l'indirizzo IP** e scrivi l'IP della lavastoviglie. Lascia vuoto il campo **chiave**: se i dati sono cifrati viene ricavata in automatico.
+
+> Se la ricerca non trova niente: controlla che la lavastoviglie sia accesa e nella stessa rete di Home Assistant. Per vedere cosa ha provato, attiva il log con l'azione `logger.set_level` → `custom_components.candy_simplyfi_plus: info` e ripeti la ricerca.
 
 ### Cambiare indirizzo IP
 Se la lavastoviglie prende un nuovo IP: **Impostazioni → Dispositivi e servizi → Candy Simply-Fi Plus → ⋮ → Riconfigura**, inserisci il nuovo indirizzo (con la lavastoviglie accesa). Entità, statistiche e opzioni restano invariate.

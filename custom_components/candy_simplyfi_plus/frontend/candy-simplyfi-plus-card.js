@@ -3,7 +3,7 @@
  * Caricata automaticamente dall'integrazione: type: custom:candy-simplyfi-plus-card
  */
 
-const CARD_VERSION = "2.7.4";
+const CARD_VERSION = "2.8.0";
 
 // escape HTML: ogni valore dinamico (stati, attributi, configurazione) passa da qui
 // prima di finire nel markup, così non viene mai interpretato come HTML
