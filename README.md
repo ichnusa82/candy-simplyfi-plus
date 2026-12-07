@@ -24,7 +24,7 @@ Al momento Candy Simply-Fi Plus è stata provata **solo su questo modello**. Alt
 
 **Non compatibili:**
 - apparecchi che usano l'app **Haier hOn**: non hanno l'API locale;
-- **lavatrici, asciugatrici e forni** simply-Fi: si collegano, ma i loro campi sono diversi e i sensori resterebbero vuoti (supporto previsto in futuro).
+- **lavatrici, asciugatrici e forni** simply-Fi: per ora si possono aggiungere solo in modo **sperimentale**, per raccogliere i dati (vedi [Altri apparecchi Candy](https://github.com/ichnusa82/candy-simplyfi-plus#altri-apparecchi-candy-sperimentale)).
 
 ---
 
@@ -39,7 +39,7 @@ Al momento Candy Simply-Fi Plus è stata provata **solo su questo modello**. Alt
 - 📈 **Statistiche**: lavaggi totali e per programma, data dell'ultimo lavaggio, consumo medio per programma
 - 🧽 **Manutenzione filtro**: conta i lavaggi dall'ultima pulizia e avvisa quando è ora di pulirlo; un pulsante azzera il contatore
 - 🔧 **Cambio IP da interfaccia**: se la lavastoviglie cambia indirizzo basta *Riconfigura*, senza perdere entità e statistiche
-- 🩺 **Diagnostica scaricabile**: un file con dati e impostazioni (chiave e IP nascosti) da allegare alle segnalazioni
+- 🩺 **Diagnostica scaricabile**: un file con dati, impostazioni e registro dei lavaggi (chiave e IP nascosti) da allegare alle segnalazioni
 - ▶️ **Avvio e arresto da Home Assistant**: scegli programma, TABS, Smart Door e partenza ritardata e avvia la lavastoviglie (con il controllo remoto attivo sul pannello)
 - 📝 **Registro dati**: salva ogni cambiamento in un file CSV, utile per analizzare i cicli
 - 🇮🇹 Interfaccia in italiano (e inglese)
@@ -328,9 +328,8 @@ Vuoi aiutare a supportare il tuo apparecchio? Aggiungilo, fai qualche ciclo anno
 Hai un'altra lavastoviglie Candy simply-Fi? Puoi aiutare ad aggiungerla:
 
 1. Installa Candy Simply-Fi Plus e fai un lavaggio completo.
-2. Recupera il file `/config/candy_simplyfi_plus_registro.csv`.
-3. Scarica la diagnostica: **Impostazioni → Dispositivi e servizi → Candy Simply-Fi Plus → ⋮ → Scarica diagnostica** (chiave e indirizzo IP sono nascosti).
-4. Apri una [segnalazione](https://github.com/ichnusa82/candy-simplyfi-plus/issues/new/choose) scegliendo il modulo **Nuovo modello** (o **Il mio modello funziona**, se va già tutto bene): indica il **modello** (dalla targhetta sul bordo della porta), il **programma usato** e allega i file.
+2. Scarica i dati: **Impostazioni → Dispositivi e servizi → Candy Simply-Fi Plus → ⋮ → Scarica dati diagnostici**. Il file contiene anche il registro dei lavaggi; chiave e indirizzo IP sono nascosti.
+3. Apri una [segnalazione](https://github.com/ichnusa82/candy-simplyfi-plus/issues/new/choose) scegliendo il modulo **Nuovo modello** (o **Il mio modello funziona**, se va già tutto bene): indica il **modello** (dalla targhetta sul bordo della porta), il **programma usato** e allega il file.
 
 ---
 

@@ -24,7 +24,7 @@ So far Candy Simply-Fi Plus has been tested **on this model only**. Other Candy 
 
 **Not compatible:**
 - appliances using the **Haier hOn** app: they have no local API;
-- simply-Fi **washing machines, dryers and ovens**: they connect, but their fields are different and the sensors would stay empty (support planned).
+- simply-Fi **washing machines, dryers and ovens**: for now they can only be added in **experimental** mode, to collect data (see [Other Candy appliances](https://github.com/ichnusa82/candy-simplyfi-plus/blob/main/README.en.md#other-candy-appliances-experimental)).
 
 ---
 
@@ -39,7 +39,7 @@ So far Candy Simply-Fi Plus has been tested **on this model only**. Other Candy 
 - 📈 **Statistics**: total washes and per program, date of the last wash, average consumption per program
 - 🧽 **Filter maintenance**: counts washes since the last cleaning and reminds you when it's time; a button resets the counter
 - 🔧 **Change IP from the UI**: if the dishwasher gets a new address just use *Reconfigure*, keeping entities and statistics
-- 🩺 **Downloadable diagnostics**: a file with data and settings (key and IP hidden) to attach to issues
+- 🩺 **Downloadable diagnostics**: a file with data, settings and the wash log (key and IP hidden) to attach to issues
 - ▶️ **Start and stop from Home Assistant**: choose program, TABS, Smart Door and delayed start and start the dishwasher (with remote control enabled on its panel)
 - 📝 **Data log**: saves every change to a CSV file, useful to analyse wash cycles
 - 🇮🇹 Italian and English interface
@@ -330,9 +330,8 @@ Want to help support your appliance? Add it, run a few cycles noting program, te
 Do you own another Candy simply-Fi dishwasher? You can help add it:
 
 1. Install Candy Simply-Fi Plus and run a full wash.
-2. Get the file `/config/candy_simplyfi_plus_registro.csv`.
-3. Download the diagnostics: **Settings → Devices & services → Candy Simply-Fi Plus → ⋮ → Download diagnostics** (key and IP address are hidden).
-4. Open an [issue](https://github.com/ichnusa82/candy-simplyfi-plus/issues/new/choose) using the **New model** form (or **My model works**, if everything already works): give the **model** (from the rating plate on the door edge), the **program used**, and attach the files.
+2. Download the data: **Settings → Devices & services → Candy Simply-Fi Plus → ⋮ → Download diagnostics**. The file also contains the wash log; key and IP address are hidden.
+3. Open an [issue](https://github.com/ichnusa82/candy-simplyfi-plus/issues/new/choose) using the **New model** form (or **My model works**, if everything already works): give the **model** (from the rating plate on the door edge), the **program used**, and attach the file.
 
 ---
 
