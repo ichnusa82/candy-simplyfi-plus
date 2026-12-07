@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 README (italiano)
+    url: https://github.com/ichnusa82/candy-simplyfi-plus#readme
+    about: Installazione, configurazione, avvio da remoto e codici del protocollo
+  - name: 📖 README (English)
+    url: https://github.com/ichnusa82/candy-simplyfi-plus/blob/main/README.en.md
+    about: Installation, configuration, remote start and protocol codes

@@ -1,0 +1,46 @@
+name: ✅ Il mio modello funziona · My model works
+description: Segnala un modello su cui l'integrazione funziona · Report a model the integration works with
+labels: [modello testato]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie! Il tuo modello verrà aggiunto alla tabella dei modelli testati nel README.
+        Thanks! Your model will be added to the tested models table in the README.
+  - type: input
+    id: model
+    attributes:
+      label: Modello e codice prodotto · Model and product code
+      description: Dalla targhetta sul bordo della porta · From the rating plate on the door edge
+      placeholder: "CDIMN 4D622PBE (32901467)"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versione di Candy Simply-Fi Plus · Integration version
+      placeholder: "2.8.1"
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: Cosa funziona · What works
+      options:
+        - label: Stato, fase e tempo residuo · State, phase and remaining time
+        - label: Programma riconosciuto correttamente · Program recognised correctly
+        - label: Porta, sale, brillantante, TABS, Smart Door · Door, salt, rinse aid, TABS, Smart Door
+        - label: Energia e costo del ciclo (con presa smart) · Cycle energy and cost (with smart plug)
+        - label: Avvio da remoto · Remote start
+        - label: Partenza ritardata da remoto · Remote delayed start
+        - label: Ferma da remoto · Remote stop
+  - type: textarea
+    id: programs
+    attributes:
+      label: Programmi provati · Programs tried
+      placeholder: "Eco, Intensivo, Rapido..."
+  - type: textarea
+    id: notes
+    attributes:
+      label: Note · Notes
+      description: Cosa non funziona o funziona diversamente · What does not work or works differently

@@ -1,0 +1,61 @@
+name: 🐞 Problema / Bug
+description: Qualcosa non funziona come dovrebbe · Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie della segnalazione! Puoi scrivere in **italiano** o in **inglese**.
+        Thanks for reporting! You can write in **Italian** or **English**.
+
+        ⚠️ Non incollare la chiave di cifratura o il tuo indirizzo IP: la diagnostica li nasconde già.
+        ⚠️ Do not paste your encryption key or IP address: the diagnostics already hide them.
+  - type: input
+    id: version
+    attributes:
+      label: Versione di Candy Simply-Fi Plus · Integration version
+      placeholder: "2.8.1"
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Versione di Home Assistant · Home Assistant version
+      placeholder: "2026.11.2"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Modello lavastoviglie · Dishwasher model
+      description: Dalla targhetta sul bordo della porta · From the rating plate on the door edge
+      placeholder: "CDIMN 4D622PBE (32901467)"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Cosa succede · What happens
+      description: Cosa ti aspettavi e cosa succede invece · What you expected and what happens instead
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Come riprodurlo · How to reproduce
+      placeholder: |
+        1. Programma Eco, avviato dal pannello / da remoto
+        2. ...
+  - type: textarea
+    id: files
+    attributes:
+      label: Diagnostica e registro · Diagnostics and log
+      description: |
+        Trascina qui la **diagnostica** (Impostazioni → Dispositivi e servizi → Candy Simply-Fi Plus → ⋮ → Scarica dati diagnostici): dalla 2.8.1 contiene anche il registro dei lavaggi.
+        Drag here the **diagnostics** (Settings → Devices & services → Candy Simply-Fi Plus → ⋮ → Download diagnostics): since 2.8.1 it also contains the wash log.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log di Home Assistant · Home Assistant log
+      description: Righe con "candy_simplyfi_plus" da Impostazioni → Sistema → Registri · Lines with "candy_simplyfi_plus" from Settings → System → Logs
+      render: text

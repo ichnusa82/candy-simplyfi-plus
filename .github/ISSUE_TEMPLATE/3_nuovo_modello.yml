@@ -1,0 +1,60 @@
+name: 🆕 Nuovo modello · New model
+description: Aiuta ad aggiungere un modello o un apparecchio Candy simply-Fi (anche lavatrici) · Help add a Candy simply-Fi model or appliance (washing machines too)
+labels: [nuovo modello]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Per aggiungere un modello servono i dati di un **ciclo completo**: installa l'integrazione, fai un ciclo e allega i file. Per lavatrici e altri apparecchi annota anche temperatura, centrifuga e durata.
+        To add a model we need the data of a **full cycle**: install the integration, run a cycle and attach the files. For washing machines and other appliances also note temperature, spin speed and duration.
+  - type: dropdown
+    id: appliance
+    attributes:
+      label: Apparecchio · Appliance
+      options:
+        - Lavastoviglie · Dishwasher
+        - Lavatrice · Washing machine
+        - Lavasciuga · Washer-dryer
+        - Asciugatrice · Tumble dryer
+        - Forno · Oven
+        - Altro · Other
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Modello e codice prodotto · Model and product code
+      description: Dalla targhetta sul bordo della porta · From the rating plate on the door edge
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App usata · App used
+      placeholder: "Candy simply-Fi"
+  - type: textarea
+    id: programs
+    attributes:
+      label: Programmi del pannello · Panel programs
+      description: Elenco dei programmi in ordine, con temperatura e durata se le conosci · List of programs in order, with temperature and duration if known
+      placeholder: |
+        1. Eco 45 °C 3:52
+        2. Intensivo 75 °C 2:10
+    validations:
+      required: true
+  - type: textarea
+    id: wash
+    attributes:
+      label: Lavaggio registrato · Recorded wash
+      description: Quale programma hai usato, a che ora è partito e finito · Which program you used, when it started and ended
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Diagnostica e registro · Diagnostics and log
+      description: |
+        Trascina qui il file dei **dati diagnostici** (Impostazioni → Dispositivi e servizi → Candy Simply-Fi Plus → ⋮ → Scarica dati diagnostici): dalla 2.8.1 contiene anche il registro.
+        Drag here the **diagnostics** file (Settings → Devices & services → Candy Simply-Fi Plus → ⋮ → Download diagnostics): since 2.8.1 it also contains the log.
+    validations:
+      required: true
