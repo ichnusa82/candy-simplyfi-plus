@@ -36,6 +36,11 @@ async def async_setup_entry(
 ) -> None:
     c = entry.runtime_data
     tracker = c.tracker
+    if tracker is None:
+        # apparecchio non ancora supportato (lavatrice, asciugatrice, forno...):
+        # solo i dati grezzi, per raccogliere informazioni (vedi anche il registro CSV)
+        async_add_entities([ExperimentalRawSensor(c), ExperimentalStateCodeSensor(c)])
+        return
     stats = [WashCountSensor(c, tracker), LastWashSensor(c, tracker), FilterCountSensor(c, tracker)]
     if power := entry.options.get(CONF_POWER):
         stats += [PowerSensor(entry, power), CycleEnergySensor(c, tracker), AverageEnergySensor(c, tracker)]
@@ -270,3 +275,38 @@ class RawSensor(CandyEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return {k: v for k, v in self.coordinator.data.items() if k != ONLINE}
+
+
+class ExperimentalRawSensor(RawSensor):
+    """Dati grezzi ben visibili per gli apparecchi sperimentali."""
+
+    _attr_entity_category = None
+
+
+# campo dello stato macchina per i vari apparecchi Candy
+STATE_CODE_FIELDS = ("MachMd", "StatoDWash", "StatoForno", "StatoTD", "Stato")
+
+
+class ExperimentalStateCodeSensor(CandyEntity, SensorEntity):
+    """Codice dello stato macchina così come arriva (es. MachMd della lavatrice)."""
+
+    _attr_icon = "mdi:numeric"
+
+    def __init__(self, c) -> None:
+        super().__init__(c, "codice_stato")
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.online
+
+    @property
+    def native_value(self) -> str | None:
+        for name in STATE_CODE_FIELDS:
+            if (value := self.field(name)) is not None:
+                return value
+        return None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        keys = ("Pr", "PrPh", "PrCode", "Temp", "SpinSp", "RemTime", "DelVal", "DryT", "Err")
+        return {k: self.field(k) for k in keys if self.field(k) is not None}

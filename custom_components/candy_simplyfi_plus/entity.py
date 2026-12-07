@@ -6,7 +6,7 @@ from homeassistant.const import CONF_HOST
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, ONLINE
+from .const import APPLIANCE_NAMES, CONF_APPLIANCE, DISHWASHER, DOMAIN, ONLINE
 from .coordinator import CandyCoordinator
 from .state import is_delayed, is_running
 
@@ -15,9 +15,10 @@ def candy_device_info(entry: ConfigEntry) -> DeviceInfo:
     """Dispositivo unico a cui appartengono tutte le entità."""
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
-        name="Lavastoviglie Candy",
+        name=APPLIANCE_NAMES.get(entry.data.get(CONF_APPLIANCE, DISHWASHER), APPLIANCE_NAMES["unknown"]),
         manufacturer="Candy",
-        model="Simply-Fi Plus",
+        model="Simply-Fi Plus" if entry.data.get(CONF_APPLIANCE, DISHWASHER) == DISHWASHER
+        else "Simply-Fi Plus (sperimentale)",
         configuration_url=f"http://{entry.data[CONF_HOST]}/http-read.json?encrypted=1",
     )
 

@@ -31,6 +31,10 @@
           "host": "IP address",
           "key": "Encryption key (optional)"
         }
+      },
+      "experimental": {
+        "title": "Appliance not supported yet",
+        "description": "Found a **{kind}** at {host}.\n\nCandy Simply-Fi Plus currently supports **dishwashers** only: if you continue, the appliance is added in **experimental** mode, with raw data and the CSV log only, to help develop its support.\n\nIf you want to help, after a few cycles download the **diagnostics** (⋮ → Download diagnostics: they include the log) and attach them to a \"New model\" issue on GitHub."
       }
     },
     "error": {
@@ -346,6 +350,9 @@
             "name": "Clean every (washes)"
           }
         }
+      },
+      "codice_stato": {
+        "name": "State code (experimental)"
       }
     },
     "binary_sensor": {

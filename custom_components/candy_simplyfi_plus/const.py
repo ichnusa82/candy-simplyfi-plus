@@ -4,6 +4,26 @@ from datetime import timedelta
 DOMAIN = "candy_simplyfi_plus"
 CONF_KEY = "key"
 CONF_MODE = "mode"
+CONF_APPLIANCE = "appliance"
+
+# tipo di apparecchio, ricavato dalla radice del JSON di stato
+DISHWASHER = "dishwasher"
+APPLIANCE_ROOTS = {
+    "statusDWash": DISHWASHER,
+    "statusLavatrice": "washer",
+    "statusTD": "dryer",
+    "statusAsciugatrice": "dryer",
+    "statusForno": "oven",
+    "statusHob": "hob",
+}
+APPLIANCE_NAMES = {
+    DISHWASHER: "Lavastoviglie Candy",
+    "washer": "Lavatrice Candy",
+    "dryer": "Asciugatrice Candy",
+    "oven": "Forno Candy",
+    "hob": "Piano cottura Candy",
+    "unknown": "Apparecchio Candy",
+}
 CONF_POWER = "power_entity"
 CONF_POWER_THRESHOLD = "power_threshold"
 DEFAULT_POWER_THRESHOLD = 5.0

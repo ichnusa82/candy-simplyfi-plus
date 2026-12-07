@@ -3,7 +3,7 @@
  * Caricata automaticamente dall'integrazione: type: custom:candy-simplyfi-plus-card
  */
 
-const CARD_VERSION = "2.8.0";
+const CARD_VERSION = "2.8.1";
 
 // escape HTML: ogni valore dinamico (stati, attributi, configurazione) passa da qui
 // prima di finire nel markup, così non viene mai interpretato come HTML
@@ -149,9 +149,11 @@ class CandySimplyFiPlusCard extends HTMLElement {
     const found = {};
     const reg = hass.entities || {};
     let device = cfg.device;
-    // dispositivo: quello indicato, oppure il primo di candy_simplyfi_plus
+    // dispositivo: quello indicato, oppure la prima lavastoviglie di candy_simplyfi_plus
+    // (gli apparecchi sperimentali, es. lavatrici, non hanno il sensore "stato")
     if (!device) {
-      const first = Object.values(reg).find((e) => e.platform === "candy_simplyfi_plus" && e.device_id);
+      const first = Object.values(reg).find((e) => e.platform === "candy_simplyfi_plus" && e.device_id
+        && e.translation_key === "stato");
       device = first ? first.device_id : null;
     }
     for (const e of Object.values(reg)) {

@@ -309,6 +309,12 @@ Values measured on a CDIMN 4D622PBE with a smart plug: they may vary with the lo
 
 ---
 
+## Other Candy appliances (experimental)
+
+The integration is designed for **dishwashers**. If the search finds (or you enter manually) a Candy simply-Fi **washing machine**, **tumble dryer**, **oven** or hob, it is marked as *experimental*: you can add it, but for now it only creates two sensors (**Raw data** with every field as an attribute and **State code**, e.g. the washing machine's `MachMd`) and writes the CSV log. No card, cycles, costs or commands.
+
+Want to help support your appliance? Add it, run a few cycles noting program, temperature, spin speed and duration, then download the data with **Settings → Devices & services → Candy Simply-Fi Plus → ⋮ → Download diagnostics** (it also contains the cycle log, without key or IP) and attach it to a [New model](https://github.com/ichnusa82/candy-simplyfi-plus/issues/new/choose) issue. Each appliance's log is also in the `/config` folder, e.g. `candy_simplyfi_plus_registro_washer.csv`. If you need a washing machine in Home Assistant right away, there is the [ofalvai/home-assistant-candy](https://github.com/ofalvai/home-assistant-candy) integration.
+
 ## Known limitations
 
 - The dishwasher **switches itself off** after 5 minutes with no program: it then shows as *Off*.

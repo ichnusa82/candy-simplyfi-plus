@@ -91,6 +91,20 @@ def find_key(hex_text: str, length: int = KEY_LENGTH) -> str | None:
     return None
 
 
+def appliance_of(data: dict | None) -> str:
+    """Tipo di apparecchio dalla radice del JSON: {"statusLavatrice": {...}} -> "washer"."""
+    from .const import APPLIANCE_ROOTS
+
+    if data and len(data) == 1 and next(iter(data)) in APPLIANCE_ROOTS:
+        return APPLIANCE_ROOTS[next(iter(data))]
+    fields = flatten_status(data) if data else {}
+    if "StatoDWash" in fields:
+        return "dishwasher"
+    if "MachMd" in fields:
+        return "washer"
+    return "unknown"
+
+
 def flatten_status(data: dict) -> dict[str, str]:
     """{"statusDWash": {...}} -> {...}; valori convertiti in stringa."""
     if len(data) == 1:

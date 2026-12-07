@@ -12,7 +12,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import CandyApi, CandyConnectionError, CandyError
-from .const import CONF_LOG, CONF_SCAN, DEFAULT_LOG, DEFAULT_SCAN, DOMAIN, ONLINE
+from .const import CONF_APPLIANCE, DISHWASHER, CONF_LOG, CONF_SCAN, DEFAULT_LOG, DEFAULT_SCAN, DOMAIN, ONLINE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,10 +33,15 @@ class CandyCoordinator(DataUpdateCoordinator[dict]):
         )
         self.api = api
         self._last_logged: dict | None = None
-        self.log_path = hass.config.path(LOG_FILE)
+        # lavastoviglie: candy_simplyfi_plus_registro.csv (come sempre);
+        # altri apparecchi: un file ciascuno, es. candy_simplyfi_plus_registro_washer.csv
+        appliance = entry.data.get(CONF_APPLIANCE, DISHWASHER)
+        name = LOG_FILE if appliance == DISHWASHER else LOG_FILE.replace(".csv", f"_{appliance}.csv")
+        self.log_path = hass.config.path(name)
         self.log_enabled = bool(entry.options.get(CONF_LOG, DEFAULT_LOG))
         self.tracker = None  # CycleTracker, assegnato in __init__.py
         self.control = None  # ControlSettings, creato dalle entità di comando
+        self.platforms: list = []  # piattaforme caricate (vedi __init__.py)
 
     async def _async_update_data(self) -> dict:
         try:

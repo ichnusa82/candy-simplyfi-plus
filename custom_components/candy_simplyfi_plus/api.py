@@ -6,7 +6,7 @@ import logging
 
 import aiohttp
 
-from .crypto import decrypt_hex, encrypt_hex, find_key, flatten_status, parse_json
+from .crypto import appliance_of, decrypt_hex, encrypt_hex, find_key, flatten_status, parse_json
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -58,6 +58,7 @@ class CandyApi:
         self.key = key or None
         self.mode = mode or (MODE_XOR if self.key else None)
         self.last_raw: str | None = None
+        self.appliance: str | None = None  # "dishwasher", "washer", ...
 
     async def _get(self, path: str) -> str:
         url = f"http://{self.host}/{path}"
@@ -142,4 +143,5 @@ class CandyApi:
         data = parse_json(text)
         if not _is_status(data):
             raise CandyKeyError(f"Risposta non valida: {text[:120]!r}")
+        self.appliance = appliance_of(data)
         return flatten_status(data)

@@ -307,6 +307,12 @@ Valori misurati su un CDIMN 4D622PBE con una presa smart: possono variare con il
 
 ---
 
+## Altri apparecchi Candy (sperimentale)
+
+L'integrazione è pensata per le **lavastoviglie**. Se la ricerca trova (o inserisci a mano) una **lavatrice**, un'**asciugatrice**, un **forno** o un piano cottura Candy simply-Fi, viene indicato come *sperimentale*: puoi aggiungerlo, ma per ora crea solo due sensori (**Dati grezzi** con tutti i campi come attributi e **Codice stato**, es. `MachMd` della lavatrice) e scrive il registro CSV. Niente card, cicli, costi o comandi.
+
+Vuoi aiutare a supportare il tuo apparecchio? Aggiungilo, fai qualche ciclo annotando programma, temperatura, centrifuga e durata, poi scarica i dati con **Impostazioni → Dispositivi e servizi → Candy Simply-Fi Plus → ⋮ → Scarica dati diagnostici** (contengono anche il registro dei cicli, senza chiave né IP) e allegali a una segnalazione [Nuovo modello](https://github.com/ichnusa82/candy-simplyfi-plus/issues/new/choose). Il registro di ogni apparecchio è anche nella cartella `/config`, es. `candy_simplyfi_plus_registro_washer.csv`. Se ti serve subito una lavatrice in Home Assistant, c'è l'integrazione [ofalvai/home-assistant-candy](https://github.com/ofalvai/home-assistant-candy).
+
 ## Limitazioni note
 
 - La lavastoviglie **si spegne da sola** dopo 5 minuti senza programma: in quel caso risulta *Spenta*.

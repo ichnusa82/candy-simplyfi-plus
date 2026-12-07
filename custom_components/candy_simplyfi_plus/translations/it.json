@@ -31,6 +31,10 @@
           "host": "Indirizzo IP",
           "key": "Chiave di cifratura (facoltativa)"
         }
+      },
+      "experimental": {
+        "title": "Apparecchio non ancora supportato",
+        "description": "Ho trovato una **{kind}** all'indirizzo {host}.\n\nCandy Simply-Fi Plus per ora supporta solo le **lavastoviglie**: se continui, l'apparecchio viene aggiunto in modo **sperimentale**, con i soli dati grezzi e il registro CSV, per aiutare a svilupparne il supporto.\n\nSe vuoi contribuire, dopo qualche ciclo scarica i **dati diagnostici** (⋮ → Scarica dati diagnostici: contengono anche il registro) e allegali a una segnalazione \"Nuovo modello\" su GitHub."
       }
     },
     "error": {
@@ -346,6 +350,9 @@
             "name": "Pulizia ogni (lavaggi)"
           }
         }
+      },
+      "codice_stato": {
+        "name": "Codice stato (sperimentale)"
       }
     },
     "binary_sensor": {

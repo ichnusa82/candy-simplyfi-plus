@@ -17,8 +17,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.components import network
 
 from .api import CandyApi, CandyConnectionError, CandyKeyError
-from .crypto import find_key, parse_json
+from .crypto import appliance_of, decrypt_hex, find_key, parse_json
 from .const import (
+    CONF_APPLIANCE,
+    DISHWASHER,
     CONF_FILTER_EVERY, CONF_KEY, CONF_LOG, CONF_MODE, CONF_POWER, CONF_POWER_THRESHOLD,
     CONF_PRICE, CONF_PRICE_ENTITY, CONF_SCAN, DEFAULT_FILTER_EVERY, DEFAULT_LOG,
     DEFAULT_POWER_THRESHOLD, DEFAULT_SCAN, DOMAIN,
@@ -40,8 +42,9 @@ async def _async_probe(hass, host: str, manual_key: str | None) -> tuple[dict | 
     except Exception:  # noqa: BLE001
         _LOGGER.exception("Errore imprevisto")
         return None, {"base": "unknown"}
-    _LOGGER.info("Candy Simply-Fi Plus %s: modo=%s campi=%s", host, mode, list(status))
-    return {CONF_HOST: host, CONF_KEY: key, CONF_MODE: mode}, {}
+    appliance = api.appliance or "unknown"
+    _LOGGER.info("Candy Simply-Fi Plus %s: %s, modo=%s campi=%s", host, appliance, mode, list(status))
+    return {CONF_HOST: host, CONF_KEY: key, CONF_MODE: mode, CONF_APPLIANCE: appliance}, {}
 
 
 # ---------- ricerca automatica nella rete ----------
@@ -74,15 +77,33 @@ async def _async_local_networks(hass) -> list[ipaddress.IPv4Network]:
     return nets
 
 
-def _looks_like_candy(text: str) -> bool:
-    """True se la risposta a http-read.json sembra quella di un modulo Candy simply-Fi."""
+def _candy_kind(text: str) -> str | None:
+    """Tipo di apparecchio se la risposta a http-read.json è di un modulo Candy simply-Fi, altrimenti None."""
     text = text.strip().rstrip("\x00").strip()
     data = parse_json(text)
-    if data is not None:
-        return bool(data) and set(data) != {"response"}
-    if len(text) >= 40 and len(text) % 2 == 0 and all(c in "0123456789abcdefABCDEF" for c in text):
-        return find_key(text) is not None
-    return False
+    if data is None and len(text) >= 40 and len(text) % 2 == 0 \
+            and all(c in "0123456789abcdefABCDEF" for c in text):
+        key = find_key(text)
+        if key is not None:
+            data = parse_json(decrypt_hex(text, key))
+    if not data or set(data) == {"response"}:
+        return None
+    return appliance_of(data)
+
+
+KIND_LABELS = {
+    "it": {DISHWASHER: "Lavastoviglie", "washer": "Lavatrice", "dryer": "Asciugatrice",
+           "oven": "Forno", "hob": "Piano cottura", "unknown": "Apparecchio Candy",
+           "exp": "sperimentale"},
+    "en": {DISHWASHER: "Dishwasher", "washer": "Washing machine", "dryer": "Tumble dryer",
+           "oven": "Oven", "hob": "Hob", "unknown": "Candy appliance", "exp": "experimental"},
+}
+
+
+def _kind_label(hass, kind: str, experimental: bool = True) -> str:
+    lab = KIND_LABELS["it" if (hass.config.language or "").startswith("it") else "en"]
+    name = lab.get(kind, lab["unknown"])
+    return name if kind == DISHWASHER or not experimental else f"{name} ({lab['exp']})"
 
 
 async def _async_port_open(host: str, port: int = 80) -> bool:
@@ -99,7 +120,7 @@ async def _async_port_open(host: str, port: int = 80) -> bool:
     return True
 
 
-async def _async_scan(hass) -> list[str]:
+async def _async_scan(hass) -> dict[str, str]:
     """Prova gli indirizzi delle reti locali e restituisce quelli che rispondono come una Candy."""
     session = async_get_clientsession(hass)
     hosts = [str(h) for net in await _async_local_networks(hass) for h in net.hosts()]
@@ -117,7 +138,7 @@ async def _async_scan(hass) -> list[str]:
 
     sem_http = asyncio.Semaphore(HTTP_PARALLEL)
 
-    async def probe(host: str) -> str | None:
+    async def probe(host: str) -> tuple[str, str] | None:
         async with sem_http:
             for attempt in (1, 2):  # il modulo a volte non risponde al primo tentativo
                 try:
@@ -130,16 +151,18 @@ async def _async_scan(hass) -> list[str]:
                     _LOGGER.debug("Candy Simply-Fi Plus: %s tentativo %d: %r", host, attempt, err)
                     await asyncio.sleep(1)
                     continue
-                ok = status == 200 and _looks_like_candy(text)
+                kind = _candy_kind(text) if status == 200 else None
                 _LOGGER.info(
                     "Candy Simply-Fi Plus: %s -> HTTP %s, %d caratteri, %s",
-                    host, status, len(text), "Candy" if ok else "non è una Candy",
+                    host, status, len(text), f"Candy ({kind})" if kind else "non è una Candy",
                 )
-                return host if ok else None
+                return (host, kind) if kind else None
         return None
 
-    found = [h for h in await asyncio.gather(*(probe(h) for h in open_hosts)) if h]
-    found.sort(key=lambda h: ipaddress.ip_address(h))
+    found = dict(sorted(
+        (r for r in await asyncio.gather(*(probe(h) for h in open_hosts)) if r),
+        key=lambda r: ipaddress.ip_address(r[0]),
+    ))
     _LOGGER.info("Candy Simply-Fi Plus: ricerca terminata, trovate %s", found or "nessuna")
     return found
 
@@ -162,7 +185,8 @@ class CandyConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         return CandyOptionsFlow()
 
-    _found: list[str]
+    _found: dict[str, str]
+    _pending: tuple[str, dict] | None = None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Primo passo: cercare la lavastoviglie nella rete o inserire l'IP a mano."""
@@ -171,7 +195,7 @@ class CandyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_scan(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Cerca nella rete locale le lavastoviglie Candy accese."""
         configured = {e.unique_id for e in self._async_current_entries(include_ignore=False)}
-        self._found = [h for h in await _async_scan(self.hass) if h not in configured]
+        self._found = {h: k for h, k in (await _async_scan(self.hass)).items() if h not in configured}
         if not self._found:
             return await self.async_step_manual(errors={"base": "not_found"})
         return await self.async_step_pick()
@@ -185,14 +209,16 @@ class CandyConfigFlow(ConfigFlow, domain=DOMAIN):
             self._abort_if_unique_id_configured()
             data, errors = await _async_probe(self.hass, host, None)
             if data is not None:
-                return self.async_create_entry(title=_title(host), data=data)
+                return await self._async_finish(host, data)
 
+        options = [
+            selector.SelectOptionDict(value=h, label=f"{h} · {_kind_label(self.hass, k)}")
+            for h, k in self._found.items()
+        ]
         schema = vol.Schema(
             {
-                vol.Required(CONF_HOST, default=self._found[0]): selector.SelectSelector(
-                    selector.SelectSelectorConfig(
-                        options=self._found, mode=selector.SelectSelectorMode.LIST,
-                    )
+                vol.Required(CONF_HOST, default=next(iter(self._found))): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.LIST)
                 ),
             }
         )
@@ -214,7 +240,7 @@ class CandyConfigFlow(ConfigFlow, domain=DOMAIN):
 
             data, errors = await _async_probe(self.hass, host, manual_key)
             if data is not None:
-                return self.async_create_entry(title=_title(host), data=data)
+                return await self._async_finish(host, data)
 
         schema = vol.Schema(
             {
@@ -223,6 +249,23 @@ class CandyConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(step_id="manual", data_schema=schema, errors=errors)
+
+    async def _async_finish(self, host: str, data: dict) -> ConfigFlowResult:
+        """Lavastoviglie: crea subito la voce. Altri apparecchi: prima l'avviso "sperimentale"."""
+        if data.get(CONF_APPLIANCE, DISHWASHER) == DISHWASHER:
+            return self.async_create_entry(title=_title(host), data=data)
+        self._pending = (host, data)
+        return await self.async_step_experimental()
+
+    async def async_step_experimental(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Apparecchio non ancora supportato: si aggiunge solo per registrare i dati."""
+        host, data = self._pending
+        if user_input is not None:
+            return self.async_create_entry(title=f"{_kind_label(self.hass, data[CONF_APPLIANCE])} {host}", data=data)
+        return self.async_show_form(
+            step_id="experimental", data_schema=vol.Schema({}),
+            description_placeholders={"host": host, "kind": _kind_label(self.hass, data[CONF_APPLIANCE], False).lower()},
+        )
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Cambia l'indirizzo IP (o la chiave) senza rimuovere l'integrazione."""
