@@ -3,7 +3,7 @@
  * Caricata automaticamente dall'integrazione: type: custom:candy-simplyfi-plus-card
  */
 
-const CARD_VERSION = "2.8.1";
+const CARD_VERSION = "2.9.0";
 
 // escape HTML: ogni valore dinamico (stati, attributi, configurazione) passa da qui
 // prima di finire nel markup, così non viene mai interpretato come HTML
@@ -52,13 +52,14 @@ const STATES = {
 const KEYS = {
   sensor: ["stato", "programma", "tempo_residuo", "fine_ciclo", "partenza_alle",
            "avanzamento", "errore", "potenza", "energia_ciclo", "costo_ciclo",
-           "lavaggi_filtro", "dati_grezzi"],
+           "lavaggi_filtro", "lavaggi_curalavastoviglie", "dati_grezzi"],
   binary_sensor: ["porta", "in_funzione", "manca_sale", "manca_brillantante",
-                  "tabs", "smart_door", "in_consumo", "pulizia_filtro", "controllo_remoto"],
+                  "tabs", "smart_door", "in_consumo", "pulizia_filtro", "controllo_remoto",
+                  "pastiglie_in_esaurimento", "pulizia_curalavastoviglie"],
   select: ["programma_avvio"],
-  number: ["ritardo_avvio"],
+  number: ["ritardo_avvio", "pastiglie_rimaste"],
   switch: ["avvio_tabs", "avvio_smart_door"],
-  button: ["avvia", "ferma"],
+  button: ["avvia", "ferma", "avvia_pulizia"],
 };
 
 // testi della card: italiano e inglese (scelti dalla lingua di Home Assistant)
@@ -68,6 +69,10 @@ const TEXT = {
     starts: "Parte alle", ends: "Fine alle", remaining: "Residuo", state: "Stato", ready_out: "Pronte da togliere",
     duration: "Durata", door: "Porta aperta", salt: "Manca sale", rinse: "Manca brillantante", consuming: "In consumo",
     kwh_done: "nel ciclo", kwh_now: "finora", filter: "Pulire il filtro", washes: "lavaggi", error: "Errore",
+    tablets: "pastiglie", tablets_low: "Pastiglie in esaurimento", tablets_out: "Pastiglie finite",
+    cleaner: "Pulizia con curalavastoviglie",
+    cure_title: "Pulizia con curalavastoviglie", cure_due: "{n} lavaggi dall'ultima", cure_hint: "a vuoto, senza TABS", cure_btn: "Avvia pulizia", cure_run: "Curalavastoviglie",
+    confirm_cure: "Avviare la pulizia con il curalavastoviglie (Intensivo 75 °C, a vuoto)? Metti il prodotto e lascia la lavastoviglie vuota.",
     remote: "Controllo remoto", start: "Avvia", stop: "Ferma", start_in: "tra", delay: "Ritardo", now: "subito",
     confirm_start: "Avviare {p} sulla lavastoviglie?", confirm_stop: "Annullare il programma in corso?",
     pick: "Tocca un programma per sceglierlo",
@@ -81,6 +86,10 @@ const TEXT = {
     starts: "Starts at", ends: "Ends at", remaining: "Remaining", state: "State", ready_out: "Ready to unload",
     duration: "Duration", door: "Door open", salt: "Salt missing", rinse: "Rinse aid missing", consuming: "Consuming",
     kwh_done: "this cycle", kwh_now: "so far", filter: "Clean the filter", washes: "washes", error: "Error",
+    tablets: "tablets", tablets_low: "Tablets running low", tablets_out: "Out of tablets",
+    cleaner: "Run the dishwasher cleaner",
+    cure_title: "Dishwasher cleaner run", cure_due: "{n} washes since the last one", cure_hint: "empty, no TABS", cure_btn: "Start cleaning", cure_run: "Machine cleaner",
+    confirm_cure: "Start the dishwasher cleaner run (Intensive 75 °C, empty)? Add the product and leave the dishwasher empty.",
     remote: "Remote control", start: "Start", stop: "Stop", start_in: "in", delay: "Delay", now: "now",
     confirm_start: "Start {p} on the dishwasher?", confirm_stop: "Cancel the running program?",
     pick: "Tap a program to choose it",
@@ -217,7 +226,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
   }
 
   /* ---------- lavastoviglie stilizzata ---------- */
-  _dishwasher(kind, doorOpen, rem, startAt, phase) {
+  _dishwasher(kind, doorOpen, rem, startAt, phase, empty = false) {
     // display: tempo residuo durante il lavaggio, "End" a fine ciclo, ora di partenza se programmata
     const disp = kind === "running" ? (rem === null ? "--" : (rem >= 60
       ? `${Math.floor(rem / 60)}:${String(Math.round(rem) % 60).padStart(2, "0")}` : `${Math.round(rem)}'`))
@@ -265,6 +274,8 @@ class CandySimplyFiPlusCard extends HTMLElement {
       const basket = `<rect x="64" y="${y1 - 15}" width="18" height="15" rx="2" class="dw-basket"/>
         ${[67.5, 72, 76.5, 80].map((x, i) => `<line x1="${x}" y1="${y1 - 15}" x2="${x + (i % 2 ? 1 : -1)}" y2="${y1 - 22 - (i % 2) * 2}" class="dw-cutlery"/>`).join("")}
         <line x1="64" y1="${y1 - 9}" x2="82" y2="${y1 - 9}" class="dw-tine"/>`;
+      if (empty) return `<line x1="15" y1="${y0}" x2="85" y2="${y0}" class="dw-rack"/>${tines(y0)}
+              <line x1="15" y1="${y1}" x2="85" y2="${y1}" class="dw-rack"/>${tines(y1)}`;
       return `${cups}${glasses}${bowls}<line x1="15" y1="${y0}" x2="85" y2="${y0}" class="dw-rack"/>${tines(y0)}
               ${plates}${basket}<line x1="15" y1="${y1}" x2="85" y2="${y1}" class="dw-rack"/>${tines(y1)}`;
     };
@@ -513,6 +524,19 @@ class CandySimplyFiPlusCard extends HTMLElement {
       const n = this._num(this._st("lavaggi_filtro"));
       chips.push(chip("mdi:air-filter", n !== null ? `${T.filter} (${n} ${T.washes})` : T.filter, c.scheduled));
     }
+    const cureRun = !!this._st("lavaggi_curalavastoviglie")?.attributes?.in_corso && kind === "running";
+    if (this._st("pulizia_curalavastoviglie")?.state === "on" && !canStart && !cureRun) {
+      const n = this._num(this._st("lavaggi_curalavastoviglie"));
+      chips.push(chip("mdi:spray-bottle", n !== null ? `${T.cleaner} (${n} ${T.washes})` : T.cleaner, c.scheduled));
+    }
+    // pastiglie rimaste: avviso quando sono poche, altrimenti solo il numero
+    const tabs = this._num(this._st("pastiglie_rimaste"));
+    if (tabs !== null) {
+      if (tabs <= 0) chips.push(chip("mdi:pill-off", T.tablets_out, "var(--error-color, #db4437)"));
+      else if (this._st("pastiglie_in_esaurimento")?.state === "on")
+        chips.push(chip("mdi:pill-off", `${T.tablets_low} (${tabs})`, c.scheduled));
+      else chips.push(chip("mdi:pill-multiple", `${tabs} ${T.tablets}`, "var(--secondary-text-color)"));
+    }
 
     let actions = "";
     if (canStart && nextProg) {
@@ -535,7 +559,20 @@ class CandySimplyFiPlusCard extends HTMLElement {
           <b>${delay > 0 ? this._hm(delay * 60) : T.now}</b>
           <button class="step" data-delay="0.5" ${delay >= 23 ? "disabled" : ""}>+</button>
         </span>` : "";
-      actions = `<div class="actions col">
+      // pulizia con curalavastoviglie: programma più caldo (Intensivo 75 °C), senza TABS né Smart Door, subito
+      const cureSt = this._st("lavaggi_curalavastoviglie");
+      const cureDue = this._st("pulizia_curalavastoviglie")?.state === "on";
+      const hot = PROGRAMS.find((p) => p.code === "P2");
+      const hotName = `${L === "en" ? hot?.en : hot?.name} 75 °C`;
+      const cure = !cureSt || !hot || !this._st("avvia_pulizia") ? "" : cureDue ? `<div class="cure due">
+          <ha-icon icon="mdi:spray-bottle"></ha-icon>
+          <div class="ctext"><b>${T.cure_title}</b>
+            <span class="cdue">${T.cure_due.replace("{n}", this._num(cureSt) ?? "")}</span>
+            <span>${hotName}, ${T.cure_hint}</span></div>
+          <button class="act cure-btn" data-act="cure"><ha-icon icon="mdi:play"></ha-icon>${T.cure_btn}</button>
+        </div>` : `<button class="cure-link" data-act="cure"><ha-icon icon="mdi:spray-bottle"></ha-icon>
+          ${T.cure_title} <span>· ${hotName}</span></button>`;
+      actions = `<div class="actions col">${cure}
         <div class="ctrls"><span class="opts">${opts || `<span class="pickhint">${T.pick}</span>`}</span>${delayCtl}</div>
         <button class="act start wide" data-act="start" data-name="${pn}">
           <ha-icon icon="mdi:play"></ha-icon>${T.start} ${pn}${delay > 0 ? ` ${T.start_in} ${this._hm(delay * 60)}` : ""}
@@ -553,7 +590,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
       ? `<span class="remote" title="${T.remote}"><ha-icon icon="mdi:remote"></ha-icon></span>` : "";
     const showDw = this._config.show_dishwasher !== false;
     const visual = showDw
-      ? this._dishwasher(kind, this._st("porta")?.state === "on", rem, parte, key)
+      ? this._dishwasher(kind, this._st("porta")?.state === "on", rem, parte, key, cureRun)
       : `<div class="badge ${kind === "running" ? "pulse" : ""}"><ha-icon icon="mdi:dishwasher"></ha-icon></div>`;
 
     this.shadowRoot.innerHTML = `
@@ -644,6 +681,25 @@ class CandySimplyFiPlusCard extends HTMLElement {
         .act.stop { background: var(--error-color, #db4437); }
         .act ha-icon { --mdc-icon-size: 18px; }
         .actions .hint { display: none; }
+        .cure { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
+                background: var(--secondary-background-color); }
+        .cure > ha-icon { --mdc-icon-size: 22px; color: var(--accent); flex: none; }
+        .cure.due { background: color-mix(in srgb, ${c.scheduled} 16%, transparent); }
+        .cure.due > ha-icon { color: ${c.scheduled}; }
+        .ctext { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+        .ctext b { font-size: 13px; font-weight: 600; color: var(--primary-text-color); }
+        .ctext span { font-size: 11.5px; color: var(--secondary-text-color); }
+        .ctext .cdue { color: ${c.scheduled}; font-weight: 500; }
+        .act.cure-btn { padding: 8px 12px; font-size: 13px; background: var(--card-background-color, #fff);
+                        color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+        .cure.due .act.cure-btn { background: ${c.scheduled}; color: #fff; }
+        .sub.cure-sub { display: flex; align-items: center; gap: 4px; color: var(--accent); opacity: 1; font-weight: 500; }
+        .sub.cure-sub ha-icon { --mdc-icon-size: 15px; }
+        .cure-link { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; border: none;
+                     background: none; padding: 2px 0; cursor: pointer; font-family: inherit; font-size: 12.5px;
+                     font-weight: 500; color: var(--accent); }
+        .cure-link span { color: var(--secondary-text-color); font-weight: 400; }
+        .cure-link ha-icon { --mdc-icon-size: 16px; }
         /* disegno della lavastoviglie */
         .s-steel-a { stop-color: color-mix(in srgb, var(--primary-text-color) 13%, var(--card-background-color, #fff)); }
         .s-steel-b { stop-color: color-mix(in srgb, var(--primary-text-color) 24%, var(--card-background-color, #fff)); }
@@ -717,7 +773,9 @@ class CandySimplyFiPlusCard extends HTMLElement {
           <div class="info">
             <div class="top"><div class="name">${nameHtml}</div>${remoteIcon}${power}</div>
             <div class="phase"><ha-icon icon="${phaseIcon}"></ha-icon><span>${phaseLabel}</span></div>
-            ${progHtml && kind !== "off" ? `<div class="sub">${progHtml}${tempHtml}</div>` : ""}
+            ${cureRun
+              ? `<div class="sub cure-sub"><ha-icon icon="mdi:spray-bottle"></ha-icon>${T.cure_run} · ${progHtml}${tempHtml}</div>`
+              : progHtml && kind !== "off" ? `<div class="sub">${progHtml}${tempHtml}</div>` : ""}
             ${right ? `<div class="times">${right}</div>` : ""}
             ${bar}
           </div>
@@ -743,10 +801,12 @@ class CandySimplyFiPlusCard extends HTMLElement {
     }));
     this.shadowRoot.querySelectorAll("[data-act]").forEach((el) => el.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      const start = el.dataset.act === "start";
-      const msg = start ? T.confirm_start.replace("{p}", el.dataset.name) : T.confirm_stop;
+      const act = el.dataset.act;
+      const msg = act === "start" ? T.confirm_start.replace("{p}", el.dataset.name)
+        : act === "cure" ? T.confirm_cure : T.confirm_stop;
       if (!window.confirm(msg)) return;
-      this._hass.callService("button", "press", { entity_id: start ? this._ent.avvia : this._ent.ferma })
+      const target = act === "start" ? this._ent.avvia : act === "cure" ? this._ent.avvia_pulizia : this._ent.ferma;
+      this._hass.callService("button", "press", { entity_id: target })
         .catch((err) => window.alert(err && err.message ? err.message : String(err)));
     }));
     this.shadowRoot.querySelector("ha-card").addEventListener("click", () => {

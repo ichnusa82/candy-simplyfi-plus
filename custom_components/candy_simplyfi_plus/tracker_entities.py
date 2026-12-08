@@ -5,6 +5,7 @@ from datetime import datetime
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.components.button import ButtonEntity
+from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import EntityCategory, UnitOfEnergy
 from homeassistant.util import dt as dt_util
@@ -226,3 +227,108 @@ class FilterCleanedButton(TrackerEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         self.tracker.reset_filter()
+
+
+# ----------------------------------------------------------------------
+# Pulizia con il curalavastoviglie
+# ----------------------------------------------------------------------
+class CleanerCountSensor(TrackerEntity, SensorEntity):
+    """Lavaggi completati dall'ultima pulizia con il curalavastoviglie."""
+
+    _attr_icon = "mdi:spray-bottle"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator, tracker) -> None:
+        super().__init__(coordinator, tracker, "lavaggi_curalavastoviglie")
+
+    @property
+    def native_value(self) -> int:
+        return self.tracker.cleaner["lavaggi"]
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {
+            "ultima_pulizia": self.tracker.cleaner.get("ultima_pulizia"),
+            "pulizia_ogni": self.tracker.cleaner_every or None,
+            "in_corso": self.tracker.cleaning_now,
+        }
+
+
+class CleanerDueSensor(TrackerEntity, BinarySensorEntity):
+    """Acceso quando è ora di fare un lavaggio con il curalavastoviglie."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_icon = "mdi:spray-bottle"
+
+    def __init__(self, coordinator, tracker) -> None:
+        super().__init__(coordinator, tracker, "pulizia_curalavastoviglie")
+
+    @property
+    def is_on(self) -> bool:
+        return self.tracker.cleaner_due
+
+
+class CleanerDoneButton(TrackerEntity, ButtonEntity):
+    """Da premere dopo il lavaggio con il curalavastoviglie: azzera il contatore."""
+
+    _attr_icon = "mdi:spray-bottle"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator, tracker) -> None:
+        super().__init__(coordinator, tracker, "curalavastoviglie_fatto")
+
+    async def async_press(self) -> None:
+        self.tracker.reset_cleaner()
+
+
+# ----------------------------------------------------------------------
+# Pastiglie
+# ----------------------------------------------------------------------
+class TabletsNumber(TrackerEntity, NumberEntity):
+    """Pastiglie rimaste: si imposta a mano, scala da sola a ogni lavaggio con TABS."""
+
+    _attr_icon = "mdi:pill-multiple"
+    _attr_native_min_value = 0
+    _attr_native_max_value = 999
+    _attr_native_step = 1
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, coordinator, tracker) -> None:
+        super().__init__(coordinator, tracker, "pastiglie_rimaste")
+
+    @property
+    def native_value(self) -> int | None:
+        return self.tracker.tablets
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        s = self.tracker.supplies
+        return {
+            "ultima_ricarica": s.get("ultima_ricarica"),
+            "usate_da_ricarica": s.get("usate", 0),
+            "avviso_sotto": self.tracker.tablets_low_at,
+            "anche_senza_tabs": self.tracker.tablets_always,
+        }
+
+    async def async_set_native_value(self, value: float) -> None:
+        self.tracker.set_tablets(int(value))
+
+
+class TabletsLowSensor(TrackerEntity, BinarySensorEntity):
+    """Acceso quando le pastiglie rimaste scendono alla soglia scelta nelle opzioni."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_icon = "mdi:pill-off"
+
+    def __init__(self, coordinator, tracker) -> None:
+        super().__init__(coordinator, tracker, "pastiglie_in_esaurimento")
+
+    @property
+    def is_on(self) -> bool | None:
+        if self.tracker.tablets is None:
+            return None
+        return self.tracker.tablets_low
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"pastiglie_rimaste": self.tracker.tablets, "avviso_sotto": self.tracker.tablets_low_at}

@@ -16,13 +16,21 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CLEANER_PROGRAM,
+    CONF_CLEANER_EVERY,
+    CONF_TABLETS_ALWAYS,
+    DEFAULT_CLEANER_EVERY,
+    CONF_TABLETS_LOW,
+    DEFAULT_TABLETS_ALWAYS,
+    DEFAULT_TABLETS_LOW,
     CONF_FILTER_EVERY, CONF_POWER, CONF_PRICE, CONF_PRICE_ENTITY,
-    DEFAULT_FILTER_EVERY, DOMAIN, F_PROGRAM, F_STATE, PROGRAM_OLD_NAMES, PROGRAMS,
+    DEFAULT_FILTER_EVERY, DOMAIN, F_PROGRAM, F_STATE, F_TABS, PROGRAM_OLD_NAMES, PROGRAMS,
 )
 from .state import is_finished, is_online, is_running
 
 MAX_CYCLE_HOURS = 12  # un ciclo più lungo è sicuramente rimasto aperto per errore
-MAX_OFFLINE_MIN = 30  # irraggiungibile più a lungo durante un lavaggio = lavaggio interrotto
+MAX_OFFLINE_MIN = 30
+CLEANING_WINDOW_S = 10 * 60  # il ciclo di pulizia deve partire entro 10 minuti dal comando  # irraggiungibile più a lungo durante un lavaggio = lavaggio interrotto
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,6 +61,15 @@ EMPTY = {
     "filtro": {
         "lavaggi": 0,
         "ultima_pulizia": None,
+    },
+    "curalavastoviglie": {
+        "lavaggi": 0,
+        "ultima_pulizia": None,
+    },
+    "scorte": {
+        "pastiglie": None,        # pastiglie rimaste (None = non impostato)
+        "ultima_ricarica": None,  # quando è stato inserito il numero
+        "usate": 0,               # pastiglie scalate dall'ultima ricarica
     },
 }
 
@@ -92,6 +109,14 @@ class CycleTracker:
     # ------------------------------------------------------------------
     # avvio / arresto
     # ------------------------------------------------------------------
+    def _cleaning_started(self, code: str | None) -> bool:
+        """Vero se il ciclo appena partito è quello chiesto con "Avvia pulizia con curalavastoviglie"."""
+        at = getattr(self, "_cleaning_at", None)
+        self._cleaning_at = None
+        if at is None or code != CLEANER_PROGRAM:
+            return False
+        return (dt_util.utcnow() - at).total_seconds() < CLEANING_WINDOW_S
+
     async def async_load(self) -> None:
         stored = await self._store.async_load()
         if isinstance(stored, dict):
@@ -174,6 +199,49 @@ class CycleTracker:
     @property
     def filter(self) -> dict:
         return self.data["filtro"]
+
+    @callback
+    def mark_cleaning(self) -> None:
+        """Il prossimo ciclo (avviato entro pochi minuti) è il lavaggio con il curalavastoviglie."""
+        self._cleaning_at = dt_util.utcnow()
+
+    @property
+    def cleaning_now(self) -> bool:
+        return bool(self.cycle.get("in_corso") and self.cycle.get("pulizia"))
+
+    @property
+    def cleaner(self) -> dict:
+        return self.data["curalavastoviglie"]
+
+    @property
+    def cleaner_every(self) -> int:
+        return int(self.entry.options.get(CONF_CLEANER_EVERY, DEFAULT_CLEANER_EVERY))
+
+    @property
+    def cleaner_due(self) -> bool:
+        every = self.cleaner_every
+        return bool(every) and self.cleaner["lavaggi"] >= every
+
+    @property
+    def supplies(self) -> dict:
+        return self.data["scorte"]
+
+    @property
+    def tablets(self) -> int | None:
+        return self.supplies.get("pastiglie")
+
+    @property
+    def tablets_low_at(self) -> int:
+        return int(self.entry.options.get(CONF_TABLETS_LOW, DEFAULT_TABLETS_LOW))
+
+    @property
+    def tablets_always(self) -> bool:
+        return bool(self.entry.options.get(CONF_TABLETS_ALWAYS, DEFAULT_TABLETS_ALWAYS))
+
+    @property
+    def tablets_low(self) -> bool:
+        n = self.tablets
+        return n is not None and n <= self.tablets_low_at
 
     @property
     def filter_every(self) -> int:
@@ -264,10 +332,14 @@ class CycleTracker:
                 "fine": None,
                 "durata_min": None,
                 "esito": None,
+                "tabs": data.get(F_TABS) == "1",
+                "pulizia": self._cleaning_started(code),
             }
             self._last_ts = dt_util.utcnow()
             changed = True
         elif running:
+            if data.get(F_TABS) == "1" and not cycle.get("tabs"):
+                cycle["tabs"] = True  # TABS letto in ritardo (es. riavvio a ciclo iniziato)
             self._accumulate()
             changed = self.power_entity is not None
         elif cycle["in_corso"] and self.is_paused:
@@ -333,10 +405,43 @@ class CycleTracker:
             stats["costo"] = round(stats["costo"] + cycle["costo"], 4)
             prog["costo"] = round(prog["costo"] + cycle["costo"], 4)
         self.filter["lavaggi"] += 1
+        self.cleaner["lavaggi"] += 1
+        if cycle.get("pulizia"):
+            # lavaggio con il curalavastoviglie arrivato in fondo: si azzera il suo contatore
+            self.data["curalavastoviglie"] = {
+                "lavaggi": 0,
+                "ultima_pulizia": now.isoformat(timespec="seconds"),
+            }
+            return  # niente pastiglie: è un lavaggio a vuoto
+        # pastiglie: una per ogni lavaggio completato con TABS (o sempre, se scelto nelle opzioni)
+        if self.tablets is not None and (cycle.get("tabs") or self.tablets_always):
+            self.supplies["pastiglie"] = max(0, self.tablets - 1)
+            self.supplies["usate"] = int(self.supplies.get("usate") or 0) + 1
 
     # ------------------------------------------------------------------
     # azioni
     # ------------------------------------------------------------------
+    @callback
+    def reset_cleaner(self) -> None:
+        """Pulizia con il curalavastoviglie fatta: azzera il contatore."""
+        self.data["curalavastoviglie"] = {
+            "lavaggi": 0,
+            "ultima_pulizia": dt_util.now().isoformat(timespec="seconds"),
+        }
+        self._save()
+        self._notify()
+
+    @callback
+    def set_tablets(self, count: int) -> None:
+        """Nuovo numero di pastiglie (es. dopo aver comprato una confezione)."""
+        self.data["scorte"] = {
+            "pastiglie": max(0, int(count)),
+            "ultima_ricarica": dt_util.now().isoformat(timespec="seconds"),
+            "usate": 0,
+        }
+        self._save()
+        self._notify()
+
     @callback
     def reset_filter(self) -> None:
         self.data["filtro"] = {

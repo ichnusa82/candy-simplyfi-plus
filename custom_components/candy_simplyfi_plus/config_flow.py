@@ -22,7 +22,8 @@ from .const import (
     CONF_APPLIANCE,
     DISHWASHER,
     CONF_FILTER_EVERY, CONF_KEY, CONF_LOG, CONF_MODE, CONF_POWER, CONF_POWER_THRESHOLD,
-    CONF_PRICE, CONF_PRICE_ENTITY, CONF_SCAN, DEFAULT_FILTER_EVERY, DEFAULT_LOG,
+    CONF_CLEANER_EVERY, CONF_PRICE, CONF_PRICE_ENTITY, CONF_REPAIRS, CONF_SCAN, CONF_TABLETS_ALWAYS, CONF_TABLETS_LOW,
+    DEFAULT_CLEANER_EVERY, DEFAULT_FILTER_EVERY, DEFAULT_LOG, DEFAULT_REPAIRS, DEFAULT_TABLETS_ALWAYS, DEFAULT_TABLETS_LOW,
     DEFAULT_POWER_THRESHOLD, DEFAULT_SCAN, DOMAIN,
 )
 
@@ -339,6 +340,18 @@ class CandyOptionsFlow(OptionsFlow):
                 vol.Required(
                     CONF_FILTER_EVERY, default=opts.get(CONF_FILTER_EVERY, DEFAULT_FILTER_EVERY),
                 ): _number(0, 500, 1),
+                vol.Required(
+                    CONF_CLEANER_EVERY, default=opts.get(CONF_CLEANER_EVERY, DEFAULT_CLEANER_EVERY),
+                ): _number(0, 500, 1),
+                vol.Required(
+                    CONF_TABLETS_LOW, default=opts.get(CONF_TABLETS_LOW, DEFAULT_TABLETS_LOW),
+                ): _number(0, 100, 1),
+                vol.Required(
+                    CONF_TABLETS_ALWAYS, default=opts.get(CONF_TABLETS_ALWAYS, DEFAULT_TABLETS_ALWAYS),
+                ): selector.BooleanSelector(),
+                vol.Required(
+                    CONF_REPAIRS, default=opts.get(CONF_REPAIRS, DEFAULT_REPAIRS),
+                ): selector.BooleanSelector(),
                 vol.Required(
                     CONF_SCAN, default=opts.get(CONF_SCAN, DEFAULT_SCAN),
                 ): _number(10, 300, 5, "s"),

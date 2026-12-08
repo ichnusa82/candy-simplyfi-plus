@@ -37,7 +37,9 @@ So far Candy Simply-Fi Plus has been tested **on this model only**. Other Candy 
 - 🃏 **Built-in dashboard card**: installed automatically together with the integration
 - ⚡ **Energy and cost**: link a power sensor (smart plug, W or kW) to get *Power*, *Consuming*, *Cycle energy* (kWh per wash) and, with the energy price, the *Cycle cost*
 - 📈 **Statistics**: total washes and per program, date of the last wash, average consumption per program
-- 🧽 **Filter maintenance**: counts washes since the last cleaning and reminds you when it's time; a button resets the counter
+- 🧽 **Maintenance**: counts washes since the last **filter** cleaning and since the last run with a **dishwasher cleaner**, and reminds you when it's time; a button resets each counter
+- 🛠️ **Warnings in Repairs**: salt, rinse aid, filter cleaning, machine cleaner and tablets show up in *Settings → Repairs* together with the other Home Assistant warnings, and disappear by themselves once solved
+- 💊 **Tablets left**: enter how many tablets you have, the integration counts one down on every wash with TABS and warns you when they are running low
 - 🔧 **Change IP from the UI**: if the dishwasher gets a new address just use *Reconfigure*, keeping entities and statistics
 - 🩺 **Downloadable diagnostics**: a file with data, settings and the wash log (key and IP hidden) to attach to issues
 - ▶️ **Start and stop from Home Assistant**: choose program, TABS, Smart Door and delayed start and start the dishwasher (with remote control enabled on its panel)
@@ -101,6 +103,10 @@ In **Candy Simply-Fi Plus → Configure** you can set:
 | Energy price (fixed) | Cost of 1 kWh, for the *Cycle cost* sensor |
 | Energy price sensor | Alternative to the fixed price, a sensor with the current price (per kWh); if both are set, the sensor wins |
 | Clean filter every (washes) | After how many washes to remind you to clean the filter (default 30, 0 = never) |
+| Machine cleaner every (washes) | After how many washes to remind you to run the dishwasher cleaner (default 30, 0 = never) |
+| Tablet warning below | When the tablets left drop to this number, *Tablets running low* turns on (default 5) |
+| Count a tablet on every wash | Off (default): a tablet is counted only on washes with TABS. On: on every completed wash, for those who use tablets without enabling TABS |
+| Warnings in Repairs | Shows salt, rinse aid, filter, machine cleaner and tablet warnings in *Settings → Repairs* (default on) |
 | Polling interval | How often to read the dishwasher, in seconds (10–300, default 30) |
 | CSV data log | Turns the log file on or off (default on) |
 
@@ -135,6 +141,7 @@ All entities belong to the **Lavastoviglie Candy** device. Entity names follow t
 | Total washes | Completed washes (attributes: number of washes per program) |
 | Last wash | Date and time the last wash ended (attributes: program, duration, energy, cost) |
 | Washes since filter cleaning | Completed washes since the filter was last cleaned (attribute: date of last cleaning) |
+| Washes since machine cleaner | Completed washes since the last run with a dishwasher cleaner (attribute: date of last cleaning) |
 | Cycle energy | kWh used by the running or last finished wash (attributes: program, start, end, duration, outcome). Only with a power sensor configured |
 | Cycle cost | Cost of the running or last finished wash. Only with a power sensor and an energy price |
 | Average consumption | Average kWh per wash (attributes: average per program, total energy and cost). Only with a power sensor configured |
@@ -154,12 +161,16 @@ All entities belong to the **Lavastoviglie Candy** device. Entity names follow t
 | Consuming | Only with a power sensor configured |
 | Remote control | On when remote control is enabled on the panel: only then does the dishwasher accept commands |
 | Filter cleaning due | Turns on when washes since the last cleaning reach the configured threshold |
+| Machine cleaner due | Turns on when washes since the last dishwasher-cleaner run reach the configured threshold |
+| Tablets running low | Turns on when the tablets left drop to the threshold set in the options |
 
 ### Buttons
 | Entity | Description |
 |---|---|
 | Filter cleaned | Press after cleaning the filter: resets the counter (configuration) |
+| Machine cleaner done | Press after running the dishwasher cleaner: resets the counter (configuration) |
 | Start | Starts the chosen program with the options and delay set |
+| Start dishwasher cleaner run | Starts **Intensive 75 °C** (the hottest program) right away, without TABS or Smart Door, for the empty run with a dishwasher cleaner. When the cycle ends, the machine cleaner counter resets by itself and no tablet is counted |
 | Stop | Cancels the running program or the delayed start |
 
 ### Settings for the next start
@@ -170,6 +181,11 @@ All entities belong to the **Lavastoviglie Candy** device. Entity names follow t
 | Smart Door on next start | Automatic door opening (not used with Zoom, Rapid and Pre-wash) |
 | Delayed start on next start | 0 to 23 hours, in half-hour steps (0 = now) |
 
+### Tablets
+| Entity | Description |
+|---|---|
+| Tablets left | Type how many tablets you have (e.g. 60 when you open a new pack): one is counted down on every **completed** wash with the TABS option (or on every wash, if chosen in the options). Attributes: date of the last refill and tablets used since then |
+
 ---
 
 ### Using it in automations
@@ -179,6 +195,20 @@ All entities belong to the **Lavastoviglie Candy** device. Entity names follow t
 {{ state_translated('sensor.lavastoviglie_candy_programma') }}   # → Intensive
 {{ states('sensor.lavastoviglie_candy_programma') }}             # → intensive
 ```
+
+## Warnings in Repairs
+
+Besides the sensors, the most important warnings show up in **Settings → Repairs**, together with the other Home Assistant warnings:
+
+| Warning | When it appears | When it disappears |
+|---|---|---|
+| Salt missing | The dishwasher reports the salt has run out | After refilling, at the first reading with the dishwasher switched on |
+| Rinse aid missing | The dishwasher reports the rinse aid has run out | After refilling, at the first reading with the dishwasher switched on |
+| Clean the filter | Washes since the last cleaning reach the configured threshold | By pressing **Submit** in the warning or the *Filter cleaned* button |
+| Run the dishwasher cleaner | Washes since the last dishwasher-cleaner run reach the configured threshold | By pressing **Submit** in the warning or the *Machine cleaner done* button |
+| Tablets running low | Tablets left drop to the configured threshold | By updating *Tablets left* with the new pack |
+
+They can be turned off in the **options** (*Warnings in Repairs*).
 
 ## Remote start
 
@@ -191,6 +221,9 @@ For safety the dishwasher accepts commands **only with remote control enabled on
 After a command the dishwasher's Wi-Fi module may not answer for 1–3 minutes: this is normal, the wash stays *in progress*.
 
 > A remote **pause** is not available: the dishwasher accepts the command but does not carry it out.
+
+### Dishwasher cleaner run
+Put the dishwasher cleaner in the **empty** dishwasher, enable remote control and press **Start cleaning** (in the card, or the *Start dishwasher cleaner run* button): Intensive 75 °C starts without TABS or Smart Door. When the wash reaches the end, *Washes since machine cleaner* starts again from zero and the Repairs warning disappears. In the card, when the cleaning is due, an orange box with the button appears; during the cleaning the drawing shows empty racks.
 
 ## Dashboard card
 

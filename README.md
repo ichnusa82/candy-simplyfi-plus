@@ -37,7 +37,9 @@ Al momento Candy Simply-Fi Plus è stata provata **solo su questo modello**. Alt
 - 🃏 **Card per la dashboard inclusa**: si installa da sola insieme all'integrazione
 - ⚡ **Consumi e costo**: collega un sensore di potenza (presa smart, anche in kW) per avere *Potenza*, *In consumo*, *Energia ciclo* (kWh per ogni lavaggio) e, con il prezzo dell'energia, il *Costo ciclo* in €
 - 📈 **Statistiche**: lavaggi totali e per programma, data dell'ultimo lavaggio, consumo medio per programma
-- 🧽 **Manutenzione filtro**: conta i lavaggi dall'ultima pulizia e avvisa quando è ora di pulirlo; un pulsante azzera il contatore
+- 🧽 **Manutenzione**: conta i lavaggi dall'ultima pulizia del **filtro** e dall'ultimo lavaggio con il **curalavastoviglie** e avvisa quando è ora di farli; un pulsante azzera ciascun contatore
+- 🛠️ **Avvisi in Riparazioni**: sale, brillantante, pulizia del filtro, curalavastoviglie e pastiglie compaiono in *Impostazioni → Riparazioni* insieme agli altri avvisi di Home Assistant e spariscono da soli quando sono risolti
+- 💊 **Pastiglie rimaste**: inserisci quante pastiglie hai, l'integrazione ne scala una a ogni lavaggio con TABS e avvisa quando stanno per finire
 - 🔧 **Cambio IP da interfaccia**: se la lavastoviglie cambia indirizzo basta *Riconfigura*, senza perdere entità e statistiche
 - 🩺 **Diagnostica scaricabile**: un file con dati, impostazioni e registro dei lavaggi (chiave e IP nascosti) da allegare alle segnalazioni
 - ▶️ **Avvio e arresto da Home Assistant**: scegli programma, TABS, Smart Door e partenza ritardata e avvia la lavastoviglie (con il controllo remoto attivo sul pannello)
@@ -101,6 +103,10 @@ In **Candy Simply-Fi Plus → Configura** puoi scegliere:
 | Prezzo energia (fisso) | Costo di 1 kWh, per il sensore *Costo ciclo* |
 | Sensore del prezzo energia | In alternativa al prezzo fisso, un sensore con il prezzo attuale (€/kWh); se ci sono entrambi vale il sensore |
 | Pulizia filtro ogni (lavaggi) | Dopo quanti lavaggi segnalare la pulizia del filtro (predefinito 30, 0 = mai) |
+| Curalavastoviglie ogni (lavaggi) | Dopo quanti lavaggi ricordare la pulizia con il curalavastoviglie (predefinito 30, 0 = mai) |
+| Avviso pastiglie sotto | Quando le pastiglie rimaste scendono a questo numero si accende *Pastiglie in esaurimento* (predefinito 5) |
+| Scala una pastiglia a ogni lavaggio | Spento (predefinito): la pastiglia viene scalata solo nei lavaggi con TABS. Acceso: a ogni lavaggio completato, per chi usa le pastiglie senza attivare TABS |
+| Avvisi in Riparazioni | Mostra in *Impostazioni → Riparazioni* gli avvisi di sale, brillantante, filtro, curalavastoviglie e pastiglie (predefinito attivo) |
 | Intervallo di lettura | Ogni quanti secondi leggere la lavastoviglie (10–300, predefinito 30) |
 | Registro dati CSV | Attiva o disattiva il file di registro (predefinito attivo) |
 
@@ -135,6 +141,7 @@ Tutte le entità appartengono al dispositivo **Lavastoviglie Candy**.
 | Lavaggi totali | Lavaggi completati (attributi: numero di lavaggi per programma) |
 | Ultimo lavaggio | Data e ora di fine dell'ultimo lavaggio (attributi: programma, durata, energia, costo) |
 | Lavaggi dalla pulizia filtro | Lavaggi completati dall'ultima pulizia del filtro (attributo: data dell'ultima pulizia) |
+| Lavaggi dalla pulizia con curalavastoviglie | Lavaggi completati dall'ultimo lavaggio con il curalavastoviglie (attributo: data dell'ultima pulizia) |
 | Energia ciclo | kWh consumati dal lavaggio in corso o dall'ultimo terminato (attributi: programma, inizio, fine, durata, esito). Solo se configurato un sensore di potenza |
 | Costo ciclo | Costo del lavaggio in corso o dell'ultimo terminato. Solo con sensore di potenza e prezzo dell'energia |
 | Consumo medio | kWh medi per lavaggio (attributi: media per programma, energia e costo totali). Solo se configurato un sensore di potenza |
@@ -154,12 +161,16 @@ Tutte le entità appartengono al dispositivo **Lavastoviglie Candy**.
 | In consumo | Solo se configurato un sensore di potenza |
 | Controllo remoto | Acceso quando il controllo remoto è attivo sul pannello: solo così la lavastoviglie accetta i comandi |
 | Pulizia filtro consigliata | Si accende quando i lavaggi dall'ultima pulizia raggiungono la soglia impostata |
+| Pulizia con curalavastoviglie consigliata | Si accende quando i lavaggi dall'ultima pulizia con il curalavastoviglie raggiungono la soglia impostata |
+| Pastiglie in esaurimento | Si accende quando le pastiglie rimaste scendono alla soglia impostata nelle opzioni |
 
 ### Pulsanti
 | Entità | Descrizione |
 |---|---|
 | Filtro pulito | Da premere dopo aver pulito il filtro: azzera il contatore (configurazione) |
+| Curalavastoviglie fatto | Da premere dopo il lavaggio con il curalavastoviglie: azzera il contatore (configurazione) |
 | Avvia | Avvia il programma scelto con le opzioni e il ritardo impostati |
+| Avvia pulizia con curalavastoviglie | Avvia subito l'**Intensivo 75 °C** (il programma più caldo) senza TABS né Smart Door, per il lavaggio a vuoto con il curalavastoviglie. A fine ciclo il contatore del curalavastoviglie si azzera da solo e non viene scalata nessuna pastiglia |
 | Ferma | Annulla il programma in corso o la partenza ritardata |
 
 ### Comandi per il prossimo avvio
@@ -170,6 +181,11 @@ Tutte le entità appartengono al dispositivo **Lavastoviglie Candy**.
 | Smart Door al prossimo avvio | Apertura automatica della porta (non usata con Zoom, Rapido e Prelavaggio) |
 | Partenza ritardata al prossimo avvio | Da 0 a 23 ore, a passi di mezz'ora (0 = subito) |
 
+### Pastiglie
+| Entità | Descrizione |
+|---|---|
+| Pastiglie rimaste | Scrivi quante pastiglie hai (es. 60 quando apri una confezione nuova): ne viene scalata una a ogni lavaggio **completato** con l'opzione TABS (o a ogni lavaggio, se scelto nelle opzioni). Attributi: data dell'ultima ricarica e pastiglie usate da allora |
+
 ### Uso nelle automazioni
 *Programma*, *Errore* e *Stato* hanno valori interni fissi in inglese (es. `intensive`, `no_drain`, `finished`), che l'interfaccia mostra tradotti. Nei template, per avere il testo nella lingua di Home Assistant, usa `state_translated()`:
 
@@ -177,6 +193,20 @@ Tutte le entità appartengono al dispositivo **Lavastoviglie Candy**.
 {{ state_translated('sensor.lavastoviglie_candy_programma') }}   # → Intensivo
 {{ states('sensor.lavastoviglie_candy_programma') }}             # → intensive
 ```
+
+## Avvisi in Riparazioni
+
+Oltre ai sensori, gli avvisi più importanti compaiono in **Impostazioni → Riparazioni**, insieme agli altri avvisi di Home Assistant:
+
+| Avviso | Quando compare | Quando sparisce |
+|---|---|---|
+| Manca il sale | La lavastoviglie segnala il sale finito | Dopo la ricarica, alla prima lettura con la lavastoviglie accesa |
+| Manca il brillantante | La lavastoviglie segnala il brillantante finito | Dopo la ricarica, alla prima lettura con la lavastoviglie accesa |
+| Pulisci il filtro | I lavaggi dall'ultima pulizia raggiungono la soglia impostata | Premendo **Invia** nell'avviso o il pulsante *Filtro pulito* |
+| Pulizia con il curalavastoviglie | I lavaggi dall'ultima pulizia con il curalavastoviglie raggiungono la soglia impostata | Premendo **Invia** nell'avviso o il pulsante *Curalavastoviglie fatto* |
+| Pastiglie in esaurimento | Le pastiglie rimaste scendono alla soglia impostata | Aggiornando *Pastiglie rimaste* con la nuova confezione |
+
+Si possono disattivare dalle **opzioni** (*Avvisi in Riparazioni*).
 
 ## Avvio da remoto
 
@@ -189,6 +219,9 @@ Per sicurezza la lavastoviglie accetta comandi **solo con il controllo remoto at
 Dopo un comando il modulo Wi-Fi della lavastoviglie può non rispondere per 1–3 minuti: è normale, il lavaggio resta *in corso*.
 
 > Una **pausa** da remoto non è disponibile: la lavastoviglie accetta il comando ma non lo esegue.
+
+### Pulizia con il curalavastoviglie
+Metti il curalavastoviglie nella lavastoviglie **vuota**, attiva il controllo remoto e premi **Avvia pulizia** (nella card o il pulsante *Avvia pulizia con curalavastoviglie*): parte l'Intensivo 75 °C senza TABS né Smart Door. Quando il lavaggio arriva in fondo, il contatore *Lavaggi dalla pulizia con curalavastoviglie* riparte da zero e l'avviso in Riparazioni sparisce. Nella card, quando la pulizia è consigliata, compare un riquadro arancione con il pulsante; durante la pulizia il disegno mostra i cestelli vuoti.
 
 ## Card per la dashboard
 

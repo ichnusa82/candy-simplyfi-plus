@@ -14,7 +14,7 @@ from .const import CONF_POWER
 from .entity import CandyEntity
 from .power import ConsumingSensor
 from .control import RemoteControlSensor
-from .tracker_entities import FilterDueSensor
+from .tracker_entities import CleanerDueSensor, FilterDueSensor, TabletsLowSensor
 
 # (chiave, campo JSON, device_class, icona, categoria)
 FLAGS = [
@@ -35,6 +35,8 @@ async def async_setup_entry(
     entities: list[BinarySensorEntity] = [OnlineSensor(c), RunningSensor(c)]
     entities += [FlagSensor(c, *f) for f in FLAGS]
     entities.append(FilterDueSensor(c, c.tracker))
+    entities.append(CleanerDueSensor(c, c.tracker))
+    entities.append(TabletsLowSensor(c, c.tracker))
     entities.append(RemoteControlSensor(c))
     if power := entry.options.get(CONF_POWER):
         entities.append(ConsumingSensor(entry, power))

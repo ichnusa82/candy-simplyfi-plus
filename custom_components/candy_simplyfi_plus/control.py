@@ -19,6 +19,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 
 from .api import CandyError, CandyReadOnlyError
 from .const import (
+    CLEANER_PROGRAM,
     DOMAIN, F_PROGRAM, F_SMART_DOOR, F_TABS, MAX_DELAY_HOURS, NO_SMART_DOOR, NO_TABS,
     PROGRAM_ORDER, PROGRAMS,
 )
@@ -230,6 +231,29 @@ class StartButton(CandyEntity, ButtonEntity):
         s = _settings(self.coordinator)
         code = KEY_TO_CODE.get(s.program or "", "P8")
         await _send(self, start_params(code, bool(s.tabs), bool(s.smart_door), s.delay_hours))
+
+
+class CleanerStartButton(CandyEntity, ButtonEntity):
+    """Lavaggio con il curalavastoviglie: Intensivo 75 °C, senza TABS né Smart Door, subito.
+
+    A fine ciclo completato il contatore del curalavastoviglie si azzera da solo.
+    """
+
+    _attr_icon = "mdi:spray-bottle"
+
+    def __init__(self, c) -> None:
+        super().__init__(c, "avvia_pulizia")
+
+    @property
+    def available(self) -> bool:
+        data = self.coordinator.data
+        return is_remote_enabled(data) and not is_running(data) and not is_delayed(data)
+
+    async def async_press(self) -> None:
+        tracker = self.coordinator.tracker
+        if tracker is not None:
+            tracker.mark_cleaning()
+        await _send(self, start_params(CLEANER_PROGRAM, False, False, 0))
 
 
 class StopButton(CandyEntity, ButtonEntity):

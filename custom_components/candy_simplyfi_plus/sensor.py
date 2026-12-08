@@ -19,7 +19,7 @@ from .const import CONF_POWER
 from .entity import CandyEntity
 from .power import PowerSensor
 from .tracker_entities import (
-    AverageEnergySensor, CycleCostSensor, CycleEnergySensor, FilterCountSensor,
+    AverageEnergySensor, CleanerCountSensor, CycleCostSensor, CycleEnergySensor, FilterCountSensor,
     LastWashSensor, WashCountSensor,
 )
 
@@ -41,7 +41,10 @@ async def async_setup_entry(
         # solo i dati grezzi, per raccogliere informazioni (vedi anche il registro CSV)
         async_add_entities([ExperimentalRawSensor(c), ExperimentalStateCodeSensor(c)])
         return
-    stats = [WashCountSensor(c, tracker), LastWashSensor(c, tracker), FilterCountSensor(c, tracker)]
+    stats = [
+        WashCountSensor(c, tracker), LastWashSensor(c, tracker), FilterCountSensor(c, tracker),
+        CleanerCountSensor(c, tracker),
+    ]
     if power := entry.options.get(CONF_POWER):
         stats += [PowerSensor(entry, power), CycleEnergySensor(c, tracker), AverageEnergySensor(c, tracker)]
         if tracker.has_price:

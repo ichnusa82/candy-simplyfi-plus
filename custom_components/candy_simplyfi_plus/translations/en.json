@@ -353,6 +353,20 @@
       },
       "codice_stato": {
         "name": "State code (experimental)"
+      },
+      "lavaggi_curalavastoviglie": {
+        "name": "Washes since machine cleaner",
+        "state_attributes": {
+          "ultima_pulizia": {
+            "name": "Last cleaning"
+          },
+          "pulizia_ogni": {
+            "name": "Clean every (washes)"
+          },
+          "in_corso": {
+            "name": "In progress"
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -399,6 +413,20 @@
       },
       "controllo_remoto": {
         "name": "Remote control"
+      },
+      "pastiglie_in_esaurimento": {
+        "name": "Tablets running low",
+        "state_attributes": {
+          "pastiglie_rimaste": {
+            "name": "Tablets left"
+          },
+          "avviso_sotto": {
+            "name": "Warning below"
+          }
+        }
+      },
+      "pulizia_curalavastoviglie": {
+        "name": "Machine cleaner due"
       }
     },
     "button": {
@@ -410,6 +438,12 @@
       },
       "ferma": {
         "name": "Stop"
+      },
+      "curalavastoviglie_fatto": {
+        "name": "Machine cleaner done"
+      },
+      "avvia_pulizia": {
+        "name": "Start dishwasher cleaner run"
       }
     },
     "select": {
@@ -439,6 +473,23 @@
     "number": {
       "ritardo_avvio": {
         "name": "Delayed start on next start"
+      },
+      "pastiglie_rimaste": {
+        "name": "Tablets left",
+        "state_attributes": {
+          "ultima_ricarica": {
+            "name": "Last refill"
+          },
+          "usate_da_ricarica": {
+            "name": "Used since last refill"
+          },
+          "avviso_sotto": {
+            "name": "Warning below"
+          },
+          "anche_senza_tabs": {
+            "name": "Also without TABS"
+          }
+        }
       }
     }
   },
@@ -453,6 +504,10 @@
           "energy_price": "Energy price (fixed)",
           "price_entity": "Energy price sensor",
           "filter_every": "Clean filter every (washes)",
+          "cleaner_every": "Machine cleaner every (washes)",
+          "tablets_low": "Tablet warning below",
+          "tablets_always": "Count a tablet on every wash",
+          "repairs": "Warnings in Repairs",
           "scan_interval": "Polling interval",
           "data_log": "CSV data log"
         },
@@ -461,6 +516,10 @@
           "energy_price": "Cost of 1 kWh, used by the Cycle cost sensor",
           "price_entity": "Alternative to the fixed price, e.g. a tariff sensor",
           "filter_every": "After how many washes to remind you to clean the filter (0 = never)",
+          "cleaner_every": "After how many washes to remind you to run the dishwasher cleaner (0 = never)",
+          "tablets_low": "When the tablets left drop to this number, «Tablets running low» turns on (0 = only when they run out)",
+          "tablets_always": "If off, a tablet is counted only on washes with the TABS option; turn it on if you use tablets without enabling TABS",
+          "repairs": "Show salt, rinse aid, filter cleaning, machine cleaner and tablet warnings in Settings → Repairs",
           "scan_interval": "How often to read the dishwasher, in seconds (default 30)",
           "data_log": "Writes candy_simplyfi_plus_registro.csv in the config folder when data changes"
         }
@@ -476,6 +535,44 @@
     },
     "command_failed": {
       "message": "Command failed: {error}"
+    }
+  },
+  "issues": {
+    "missing_salt": {
+      "title": "{name}: salt missing",
+      "description": "The dishwasher reports that the **salt** has run out. Refill the salt container at the bottom of the tub: the warning disappears by itself at the next reading with the dishwasher switched on."
+    },
+    "missing_rinse": {
+      "title": "{name}: rinse aid missing",
+      "description": "The dishwasher reports that the **rinse aid** has run out. Refill the dispenser on the door: the warning disappears by itself at the next reading with the dishwasher switched on."
+    },
+    "filter_cleaning": {
+      "title": "{name}: clean the filter",
+      "description": "**{washes} washes** have been run since the filter was last cleaned. Take the filter out of the bottom of the tub, rinse it under running water and put it back.\n\nThen press **Submit** here (or the *Filter cleaned* button) to reset the counter.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Filter cleaned?",
+            "description": "Do you confirm you have cleaned the dishwasher filter? The wash counter will start again from zero."
+          }
+        }
+      }
+    },
+    "tablets_low": {
+      "title": "{name}: tablets running low",
+      "description": "**{tablets} tablets** left. When you buy a new pack, update the *Tablets left* entity with the new number: the warning disappears by itself."
+    },
+    "cleaner_due": {
+      "title": "{name}: run the dishwasher cleaner",
+      "description": "**{washes} washes** have been run since the last cleaning with a **dishwasher cleaner**. With the dishwasher empty, add the product as shown on its pack and run a high-temperature program (e.g. Intensive).\n\nThen press **Submit** here (or the *Machine cleaner done* button) to reset the counter.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Cleaning done?",
+            "description": "Do you confirm you have run the dishwasher cleaner? The wash counter will start again from zero."
+          }
+        }
+      }
     }
   }
 }

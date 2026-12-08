@@ -13,6 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import CandyApi
 from .const import CONF_APPLIANCE, CONF_KEY, CONF_MODE, DISHWASHER, DOMAIN
+from .issues import IssueWatcher, async_delete_all
 from .coordinator import CandyCoordinator
 from .cycle import CycleTracker
 
@@ -96,8 +97,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: CandyConfigEntry) -> boo
 
     await hass.config_entries.async_forward_entry_setups(entry, platforms)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
+    if tracker is not None:
+        IssueWatcher(hass, entry, coordinator, tracker).async_start()
 
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: CandyConfigEntry) -> None:
+    """Integrazione eliminata: toglie anche i suoi avvisi da Riparazioni."""
+    async_delete_all(hass, entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: CandyConfigEntry) -> bool:
