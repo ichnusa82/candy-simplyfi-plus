@@ -9,6 +9,8 @@ from homeassistant import data_entry_flow
 from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow
 from homeassistant.core import HomeAssistant
 
+from .const import APPLIANCE_NAMES, DISHWASHER
+
 
 class MaintenanceDoneFlow(RepairsFlow):
     """Conferma la manutenzione fatta: azzera il contatore (come i pulsanti Filtro pulito / Curalavastoviglie fatto)."""
@@ -31,7 +33,15 @@ class MaintenanceDoneFlow(RepairsFlow):
                 else:
                     tracker.reset_filter()
             return self.async_create_entry(data={})
-        return self.async_show_form(step_id="confirm", data_schema=vol.Schema({}))
+        entry = self.hass.config_entries.async_get_entry(self.entry_id)
+        tracker = getattr(getattr(entry, "runtime_data", None), "tracker", None) if entry else None
+        washes = 0
+        if tracker is not None:
+            washes = (tracker.cleaner if self.kind == "cleaner_due" else tracker.filter).get("lavaggi") or 0
+        return self.async_show_form(
+            step_id="confirm", data_schema=vol.Schema({}),
+            description_placeholders={"washes": str(washes), "name": APPLIANCE_NAMES[DISHWASHER]},
+        )
 
 
 async def async_create_fix_flow(

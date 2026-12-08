@@ -548,12 +548,11 @@
     },
     "filter_cleaning": {
       "title": "{name}: clean the filter",
-      "description": "**{washes} washes** have been run since the filter was last cleaned. Take the filter out of the bottom of the tub, rinse it under running water and put it back.\n\nThen press **Submit** here (or the *Filter cleaned* button) to reset the counter.",
       "fix_flow": {
         "step": {
           "confirm": {
             "title": "Filter cleaned?",
-            "description": "Do you confirm you have cleaned the dishwasher filter? The wash counter will start again from zero."
+            "description": "**{washes} washes** have been run since the filter was last cleaned. Take the filter out of the bottom of the tub, rinse it under running water and put it back.\n\nDo you confirm you have cleaned the dishwasher filter? The wash counter will start again from zero."
           }
         }
       }
@@ -564,12 +563,11 @@
     },
     "cleaner_due": {
       "title": "{name}: run the dishwasher cleaner",
-      "description": "**{washes} washes** have been run since the last cleaning with a **dishwasher cleaner**. With the dishwasher empty, add the product as shown on its pack and run a high-temperature program (e.g. Intensive).\n\nThen press **Submit** here (or the *Machine cleaner done* button) to reset the counter.",
       "fix_flow": {
         "step": {
           "confirm": {
             "title": "Cleaning done?",
-            "description": "Do you confirm you have run the dishwasher cleaner? The wash counter will start again from zero."
+            "description": "**{washes} washes** have been run since the last cleaning with a **dishwasher cleaner**. With the dishwasher empty, add the product as shown on its pack and run a high-temperature program (e.g. Intensive).\n\nDo you confirm you have run the dishwasher cleaner? The wash counter will start again from zero."
           }
         }
       }

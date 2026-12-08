@@ -548,12 +548,11 @@
     },
     "filter_cleaning": {
       "title": "{name}: pulisci il filtro",
-      "description": "Sono stati fatti **{washes} lavaggi** dall'ultima pulizia del filtro. Togli il filtro dal fondo della vasca, sciacqualo sotto l'acqua corrente e rimettilo.\n\nPoi premi **Invia** qui (o il pulsante *Filtro pulito*) per azzerare il contatore.",
       "fix_flow": {
         "step": {
           "confirm": {
             "title": "Filtro pulito?",
-            "description": "Confermi di aver pulito il filtro della lavastoviglie? Il contatore dei lavaggi ripartirà da zero."
+            "description": "Sono stati fatti **{washes} lavaggi** dall'ultima pulizia del filtro. Togli il filtro dal fondo della vasca, sciacqualo sotto l'acqua corrente e rimettilo.\n\nConfermi di aver pulito il filtro della lavastoviglie? Il contatore dei lavaggi ripartirà da zero."
           }
         }
       }
@@ -564,12 +563,11 @@
     },
     "cleaner_due": {
       "title": "{name}: pulizia con il curalavastoviglie",
-      "description": "Sono stati fatti **{washes} lavaggi** dall'ultima pulizia con il **curalavastoviglie**. Con la lavastoviglie vuota metti il prodotto come indicato sulla confezione e avvia un programma ad alta temperatura (es. Intensivo).\n\nPoi premi **Invia** qui (o il pulsante *Curalavastoviglie fatto*) per azzerare il contatore.",
       "fix_flow": {
         "step": {
           "confirm": {
             "title": "Pulizia fatta?",
-            "description": "Confermi di aver fatto il lavaggio con il curalavastoviglie? Il contatore dei lavaggi ripartirà da zero."
+            "description": "Sono stati fatti **{washes} lavaggi** dall'ultima pulizia con il **curalavastoviglie**. Con la lavastoviglie vuota metti il prodotto come indicato sulla confezione e avvia un programma ad alta temperatura (es. Intensivo).\n\nConfermi di aver fatto il lavaggio con il curalavastoviglie? Il contatore dei lavaggi ripartirà da zero."
           }
         }
       }
