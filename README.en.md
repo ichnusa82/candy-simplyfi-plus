@@ -324,7 +324,7 @@ Values measured on a CDIMN 4D622PBE with a smart plug: they may vary with the lo
 ### Other fields
 | Field | Meaning |
 |---|---|
-| `RemTime` | Remaining minutes (back to the program duration at the end of the cycle) |
+| `RemTime` | Remaining minutes (back to the program duration at the end of the cycle). Before the start (ready or delayed start) it **does not include** the Smart Door minutes, which the dishwasher adds only when it starts: the integration adds them by itself to *Remaining time* and *Cycle end* |
 | `DelayStart` | Minutes to the delayed start (in commands it is written in 30-minute steps instead: 1 = 30 min) |
 | `OpenDoor` | Door: 1 open, 0 closed |
 | `TreinUno` | TABS option |
@@ -334,7 +334,7 @@ Values measured on a CDIMN 4D622PBE with a smart plug: they may vary with the lo
 | `StatoWiFi` | Remote control (CONTROLLO REMOTO on the panel): 1 on, 0 read only |
 | `Reset` | 1 for a few seconds after a cancellation (with `StatoDWash` = 1 and `Program` = P0) |
 | `r1` | Program number on the panel (Eco 1, Intensive 2, Night 3, Universal 4, Auto 5, Delicate 6, Zoom 7, Rapid 8, Pre-wash 9) |
-| `r5` | 1 during the initial phase of the program (about 30 minutes in Eco, 6 in Auto) *(meaning to be confirmed)* |
+| `r5` | 1 during the initial phase of the program (about 30 minutes in Eco, 6 in Auto) and while waiting for a delayed start *(meaning to be confirmed)* |
 | `r6` | Beeps: 1 on, 0 off |
 | `r7` | Water softener level (S0–S7) |
 | `r8` | Memo function: 1 on, 0 off |

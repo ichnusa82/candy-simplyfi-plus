@@ -1,7 +1,7 @@
 """Interpretazione dello stato letto dalla lavastoviglie (codici verificati sul CDIMN 4D622PBE)."""
 from __future__ import annotations
 
-from .const import F_DELAY, F_STATE, F_WIFI, ONLINE
+from .const import F_DELAY, F_PROGRAM, F_SMART_DOOR, F_STATE, F_WIFI, ONLINE, SD_EXTRA
 
 
 def delay_minutes(data: dict) -> int:
@@ -26,6 +26,13 @@ def is_running(data: dict | None) -> bool:
         return False
     # StartStop non basta: dopo un avvio da remoto resta a 1 anche a lavaggio finito
     return data.get(F_STATE) == "3"
+
+
+def smart_door_extra(data: dict | None) -> int:
+    """Minuti che lo Smart Door aggiungerà alla partenza (0 se spento o se il programma non ne ha)."""
+    if not is_online(data) or data.get(F_SMART_DOOR) != "1":
+        return 0
+    return SD_EXTRA.get(data.get(F_PROGRAM) or "", 0)
 
 
 def is_finished(data: dict | None) -> bool:

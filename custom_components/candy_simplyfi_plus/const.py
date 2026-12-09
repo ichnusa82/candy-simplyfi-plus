@@ -64,6 +64,10 @@ F_START_STOP = "StartStop"
 F_WIFI = "StatoWiFi"
 F_TABS = "TreinUno"
 F_SMART_DOOR = "OpenDoorOpt"
+# Minuti che lo Smart Door aggiunge ai programmi diversi dall'Eco. La lavastoviglie li somma
+# al tempo residuo solo quando il lavaggio parte: prima (pronta o partenza ritardata) indica
+# la durata senza Smart Door. Misurati: Intensivo, Universale, Notte; Delicato stimato.
+SD_EXTRA = {"P2": 18, "P5": 21, "P17": 15, "P9": 20}
 F_SOFTENER = "r7"      # livello decalcificatore S0-S7
 F_BEEP = "r6"          # segnali acustici
 F_MEMO = "r8"          # funzione memo

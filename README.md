@@ -322,7 +322,7 @@ Valori misurati su un CDIMN 4D622PBE con una presa smart: possono variare con il
 ### Altri campi
 | Campo | Significato |
 |---|---|
-| `RemTime` | Minuti residui (a fine ciclo torna alla durata del programma) |
+| `RemTime` | Minuti residui (a fine ciclo torna alla durata del programma). Prima della partenza (pronta o partenza ritardata) **non comprende** i minuti dello Smart Door, che la lavastoviglie aggiunge solo all'avvio: l'integrazione li somma da sola a *Tempo residuo* e *Fine ciclo* |
 | `DelayStart` | Minuti alla partenza ritardata (nei comandi si scrive invece in passi di 30 minuti: 1 = 30 min) |
 | `OpenDoor` | Porta: 1 aperta, 0 chiusa |
 | `TreinUno` | Opzione TABS |
@@ -332,7 +332,7 @@ Valori misurati su un CDIMN 4D622PBE con una presa smart: possono variare con il
 | `StatoWiFi` | Controllo remoto (CONTROLLO REMOTO sul pannello): 1 attivo, 0 sola lettura |
 | `Reset` | 1 per pochi secondi dopo un annullamento (con `StatoDWash` = 1 e `Program` = P0) |
 | `r1` | Numero del programma sul pannello (Eco 1, Intensivo 2, Notte 3, Universale 4, Auto 5, Delicato 6, Zoom 7, Rapido 8, Prelavaggio 9) |
-| `r5` | 1 nella fase iniziale del programma (circa 30 minuti nell'Eco, 6 nell'Auto) *(significato da confermare)* |
+| `r5` | 1 nella fase iniziale del programma (circa 30 minuti nell'Eco, 6 nell'Auto) e durante l'attesa della partenza ritardata *(significato da confermare)* |
 | `r6` | Segnali acustici: 1 attivi, 0 disattivati |
 | `r7` | Livello decalcificatore (S0–S7) |
 | `r8` | Funzione memo: 1 attiva, 0 disattivata |

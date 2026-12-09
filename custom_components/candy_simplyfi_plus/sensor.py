@@ -16,6 +16,7 @@ from .const import (
     STATE_OPTIONS, STATES,
 )
 from .const import CONF_POWER
+from .state import is_delayed, smart_door_extra
 from .entity import CandyEntity
 from .power import PowerSensor
 from .tracker_entities import (
@@ -109,6 +110,18 @@ class ProgramSensor(CandyEntity, SensorEntity):
         return {"codice": code, "temperatura": temp, "durata_media_min": minutes}
 
 
+def _before_start(coordinator) -> bool:
+    """Programma non ancora partito: pronta o in partenza ritardata, ma non in pausa a metà lavaggio."""
+    data = coordinator.data or {}
+    state = data.get(F_STATE)
+    if state == "3":
+        return is_delayed(data)
+    if state not in ("2", "4"):
+        return False
+    tracker = getattr(coordinator, "tracker", None)
+    return not (tracker is not None and tracker.cycle.get("in_corso"))
+
+
 class RemainingSensor(CandyEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.DURATION
     _attr_native_unit_of_measurement = UnitOfTime.MINUTES
@@ -121,7 +134,10 @@ class RemainingSensor(CandyEntity, SensorEntity):
     def native_value(self) -> int | None:
         if not self.online or self.field(F_STATE) == "5":
             return 0
-        return _int(self.field(F_REMAINING))
+        remaining = _int(self.field(F_REMAINING))
+        if remaining is not None and _before_start(self.coordinator):
+            remaining += smart_door_extra(self.coordinator.data)
+        return remaining
 
 
 class _StableTime:
@@ -160,7 +176,8 @@ class EndTimeSensor(CandyEntity, SensorEntity):
                 if self.is_running:
                     minutes = remaining
                 elif self.is_delayed:
-                    minutes = delay + remaining
+                    # prima della partenza il tempo residuo non comprende lo Smart Door
+                    minutes = delay + remaining + smart_door_extra(self.coordinator.data)
         return self._time.update(minutes)
 
 
