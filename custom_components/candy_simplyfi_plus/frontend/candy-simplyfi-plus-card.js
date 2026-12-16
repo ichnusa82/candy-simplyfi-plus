@@ -3,7 +3,7 @@
  * Caricata automaticamente dall'integrazione: type: custom:candy-simplyfi-plus-card
  */
 
-const CARD_VERSION = "2.9.2";
+const CARD_VERSION = "2.9.3";
 
 // escape HTML: ogni valore dinamico (stati, attributi, configurazione) passa da qui
 // prima di finire nel markup, così non viene mai interpretato come HTML
@@ -78,6 +78,7 @@ const TEXT = {
     pick: "Tocca un programma per sceglierlo",
     ed_name: "Nome", ed_programs: "Mostra programmi", ed_dishwasher: "Mostra il disegno della lavastoviglie",
     ed_power: "Sensore di potenza (facoltativo, sostituisce quello dell'integrazione)",
+    ed_christmas: "Tema di Natale", xm_auto: "Automatico (1 dicembre – 6 gennaio)", xm_on: "Sempre attivo", xm_off: "Disattivato",
     card_name: "Candy Simply-Fi Plus – Lavastoviglie",
     card_desc: "Stato, programma, avanzamento e consumi della lavastoviglie Candy",
   },
@@ -95,6 +96,7 @@ const TEXT = {
     pick: "Tap a program to choose it",
     ed_name: "Name", ed_programs: "Show programs", ed_dishwasher: "Show the dishwasher drawing",
     ed_power: "Power sensor (optional, replaces the integration's one)",
+    ed_christmas: "Christmas theme", xm_auto: "Automatic (1 December – 6 January)", xm_on: "Always on", xm_off: "Off",
     card_name: "Candy Simply-Fi Plus – Dishwasher",
     card_desc: "State, program, progress and energy of the Candy dishwasher",
   },
@@ -226,7 +228,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
   }
 
   /* ---------- lavastoviglie stilizzata ---------- */
-  _dishwasher(kind, doorOpen, rem, startAt, phase, empty = false) {
+  _dishwasher(kind, doorOpen, rem, startAt, phase, empty = false, xmas = false) {
     // display: tempo residuo durante il lavaggio, "End" a fine ciclo, ora di partenza se programmata
     const disp = kind === "running" ? (rem === null ? "--" : (rem >= 60
       ? `${Math.floor(rem / 60)}:${String(Math.round(rem) % 60).padStart(2, "0")}` : `${Math.round(rem)}'`))
@@ -261,6 +263,16 @@ class CandySimplyFiPlusCard extends HTMLElement {
     const cabinet = `<rect x="3" y="3" width="94" height="118" rx="10" class="dw-body"/>`;
     const plinth = `<rect x="10" y="114" width="80" height="4" rx="2" class="dw-plinth"/>`;
     const handle = `<rect x="32" y="31.5" width="36" height="3.6" rx="1.8" class="dw-handle"/>`;
+    // Natale: neve sul piano e cappello di Babbo Natale (disegnati per ultimi, sopra a tutto)
+    const hat = !xmas ? "" : `
+      <path d="M5 6 Q3 0.6 9 0.6 H91 Q97 0.6 95 6 q-3 2.6 -6 0.4 q-3.5 3.4 -8 0.6 q-4 2.8 -8.5 -0.2 q-4 3.6 -9 0.4
+               q-4.5 2.6 -9 -0.4 q-4 3.2 -9 0.2 q-4.5 2.8 -9 -0.2 q-4 3.4 -8.5 0.4 q-4 2.4 -8 -0.6 q-3 2.6 -6.5 0.2 Z" class="x-snow"/>
+      <g class="x-hat" transform="rotate(-14 22 4)">
+        <path d="M8 4 C9 -9 20 -19 38 -17 C33 -13 30 -6 32 4 Z" class="x-hat-red"/>
+        <path d="M30 -16 C33 -17 37 -16 39 -14" class="x-hat-fold"/>
+        <rect x="5" y="0.5" width="30" height="7" rx="3.5" class="x-fur"/>
+        <circle cx="39.5" cy="-15.5" r="4.4" class="x-fur"/>
+      </g>`;
     // contenuto dei cestelli (y0 = altezza del cestello superiore, y1 = inferiore)
     const racks = (y0, y1) => {
       const tines = (y) => Array.from({ length: 12 }, (_, i) => 18 + i * 6)
@@ -289,6 +301,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
         ${panel}
         <path d="M6 109 H94 L102 126 H-2 Z" fill="url(#st${u})" class="dw-door"/>
         <path d="M14 111 H86 L91 121 H9 Z" class="dw-door-in"/>
+        ${hat}
       </svg>`;
     }
     if (kind === "running") {
@@ -318,7 +331,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
         <rect x="13" y="40" width="74" height="66" rx="6" fill="url(#tub${u})" class="dw-tub"/>
         <g clip-path="url(#win${u})">${racks(64, 104)}${fx}</g>
         <rect x="13" y="40" width="74" height="66" rx="6" fill="url(#gl${u})" class="dw-window ${drying ? "warm" : ""}"/>
-        ${panel}${handle}${plinth}
+        ${panel}${handle}${plinth}${hat}
       </svg>`;
     }
     // porta chiusa: pronta, programmata, terminata, spenta
@@ -332,7 +345,7 @@ class CandySimplyFiPlusCard extends HTMLElement {
       <rect x="6" y="29" width="88" height="83" rx="5" fill="url(#st${u})" class="dw-front"/>
       <rect x="6" y="29" width="88" height="83" rx="5" class="dw-tint"/>
       <path d="M20 40 L34 40 L18 104 L6 104 Z" class="dw-shine"/>
-      ${panel}${handle}${plinth}${extra}
+      ${panel}${handle}${plinth}${extra}${hat}
     </svg>`;
   }
 
@@ -589,8 +602,24 @@ class CandySimplyFiPlusCard extends HTMLElement {
     const remoteIcon = remote
       ? `<span class="remote" title="${T.remote}"><ha-icon icon="mdi:remote"></ha-icon></span>` : "";
     const showDw = this._config.show_dishwasher !== false;
+    const xm = this._config.christmas ?? "auto";
+    const today = new Date();
+    const xmas = xm === true || xm === "on"
+      || (xm === "auto" && (today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)));
+    // festone di lucine in alto e neve che scende
+    const BULBS = ["#e53935", "#43a047", "#fbc02d", "#1e88e5", "#e53935", "#43a047", "#fbc02d", "#8e24aa", "#e53935", "#43a047", "#fbc02d", "#1e88e5"];
+    const garland = !xmas ? "" : `<div class="x-garland" aria-hidden="true">
+        <svg viewBox="0 0 1200 26" preserveAspectRatio="none"><path d="${
+          Array.from({ length: 12 }, (_, i) => `${i ? "" : "M0 3 "}Q${i * 100 + 50} 25 ${i * 100 + 100} 3`).join(" ")}" class="x-wire"/></svg>
+        ${BULBS.map((col, i) => `<i style="left:calc(${(i * 100 + 50) / 12}% - 4px);--b:${col};animation-delay:${(i % 4) * 0.45}s"></i>`).join("")}
+      </div>`;
+    const snow = !xmas ? "" : `<div class="x-snowfall" aria-hidden="true">${
+      Array.from({ length: 16 }, (_, i) => {
+        const left = (i * 61) % 100, dur = 7 + (i * 37) % 6, delay = -((i * 53) % 90) / 10, size = 10 + (i * 7) % 8;
+        return `<span style="left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s">❄</span>`;
+      }).join("")}</div>`;
     const visual = showDw
-      ? this._dishwasher(kind, this._st("porta")?.state === "on", rem, parte, key, cureRun)
+      ? this._dishwasher(kind, this._st("porta")?.state === "on", rem, parte, key, cureRun, xmas)
       : `<div class="badge ${kind === "running" ? "pulse" : ""}"><ha-icon icon="mdi:dishwasher"></ha-icon></div>`;
 
     this.shadowRoot.innerHTML = `
@@ -700,6 +729,28 @@ class CandySimplyFiPlusCard extends HTMLElement {
                      font-weight: 500; color: var(--accent); }
         .cure-link span { color: var(--secondary-text-color); font-weight: 400; }
         .cure-link ha-icon { --mdc-icon-size: 16px; }
+        /* Natale */
+        ha-card.xmas { position: relative; padding-top: 30px; }
+        ha-card.xmas > :not(.x-garland):not(.x-snowfall) { position: relative; z-index: 1; }
+        .x-garland { position: absolute; top: 0; left: 0; right: 0; height: 26px; pointer-events: none; z-index: 2; }
+        .x-garland svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .x-wire { fill: none; stroke: color-mix(in srgb, #2e7d32 70%, var(--primary-text-color)); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+        .x-garland i { position: absolute; top: 15px; width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+                       background: var(--b); box-shadow: 0 0 6px 1px var(--b); animation: bulb 1.8s ease-in-out infinite; }
+        .x-garland i::before { content: ""; position: absolute; top: -3px; left: 2px; width: 4px; height: 3px; border-radius: 1px;
+                               background: color-mix(in srgb, var(--primary-text-color) 45%, transparent); }
+        .x-snowfall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+        .x-snowfall span { position: absolute; top: -14px; line-height: 1; opacity: 0;
+                           color: color-mix(in srgb, #8fbfe8 85%, var(--primary-text-color)); animation: snow linear infinite; }
+        .x-tree { --mdc-icon-size: 16px; color: #2e7d32; margin-right: 4px; vertical-align: -2px; }
+        .x-snow { fill: #fbfdff; stroke: rgba(150, 180, 210, .55); stroke-width: .6; }
+        .x-hat-red { fill: #d32f2f; stroke: #9a1f1f; stroke-width: .6; }
+        .x-hat-fold { fill: none; stroke: #9a1f1f; stroke-width: .7; opacity: .6; }
+        .x-fur { fill: #fbfdff; stroke: rgba(150, 180, 210, .7); stroke-width: .6; }
+        .xmas .dw-spark { fill: #fbc02d; }
+        @keyframes bulb { 0%,100% { opacity: 1; filter: brightness(1.1); } 50% { opacity: .45; box-shadow: none; } }
+        @keyframes snow { 0% { transform: translate(0, 0) rotate(0deg); opacity: 0; } 10% { opacity: .95; }
+                          90% { opacity: .8; } 100% { transform: translate(14px, 330px) rotate(200deg); opacity: 0; } }
         /* disegno della lavastoviglie */
         .s-steel-a { stop-color: color-mix(in srgb, var(--primary-text-color) 13%, var(--card-background-color, #fff)); }
         .s-steel-b { stop-color: color-mix(in srgb, var(--primary-text-color) 24%, var(--card-background-color, #fff)); }
@@ -763,15 +814,17 @@ class CandySimplyFiPlusCard extends HTMLElement {
         @keyframes sweep { to { transform: translateX(100%); } }
         @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
         @media (prefers-reduced-motion: reduce) {
-          .fill.sweep::after, .badge.pulse ha-icon, .dw * { animation: none !important; }
+          .fill.sweep::after, .badge.pulse ha-icon, .dw *, .x-garland i { animation: none !important; }
+          .x-snowfall { display: none; }
           .dw-bubble, .dw-drip, .dw-air, .dw-spark { opacity: 0; }
         }
       </style>
-      <ha-card>
+      <ha-card class="${xmas ? "xmas" : ""}">
+        ${garland}${snow}
         <div class="hero ${showDw ? "" : "small"}">
           ${visual}
           <div class="info">
-            <div class="top"><div class="name">${nameHtml}</div>${remoteIcon}${power}</div>
+            <div class="top"><div class="name">${xmas ? `<ha-icon class="x-tree" icon="mdi:pine-tree"></ha-icon>` : ""}${nameHtml}</div>${remoteIcon}${power}</div>
             <div class="phase"><ha-icon icon="${phaseIcon}"></ha-icon><span>${phaseLabel}</span></div>
             ${cureRun
               ? `<div class="sub cure-sub"><ha-icon icon="mdi:spray-bottle"></ha-icon>${T.cure_run} · ${progHtml}${tempHtml}</div>`
@@ -823,7 +876,18 @@ class CandySimplyFiPlusCardEditor extends HTMLElement {
   }
   set hass(hass) {
     this._hass = hass;
-    if (this._form) this._form.hass = hass;
+    if (this._form) { this._addChristmas(); this._form.hass = hass; }
+  }
+  _addChristmas() {
+    // scelta del tema di Natale, con le etichette nella lingua di Home Assistant
+    const lang = langOf(this._hass);
+    if (this._xmLang === lang) return;
+    this._xmLang = lang;
+    const T = TEXT[lang];
+    const schema = this._form.schema.filter((x) => x.name !== "christmas");
+    schema.push({ name: "christmas", selector: { select: { mode: "dropdown", options: [
+      { value: "auto", label: T.xm_auto }, { value: "on", label: T.xm_on }, { value: "off", label: T.xm_off }] } } });
+    this._form.schema = schema;
   }
   _render() {
     if (!this._form) {
@@ -831,7 +895,7 @@ class CandySimplyFiPlusCardEditor extends HTMLElement {
       this._form.computeLabel = (s) => {
         const T = TEXT[langOf(this._hass)];
         return { name: T.ed_name, show_programs: T.ed_programs, show_dishwasher: T.ed_dishwasher,
-                 power_entity: T.ed_power }[s.name] || s.name;
+                 power_entity: T.ed_power, christmas: T.ed_christmas }[s.name] || s.name;
       };
       this._form.schema = [
         { name: "name", selector: { text: {} } },
@@ -839,16 +903,19 @@ class CandySimplyFiPlusCardEditor extends HTMLElement {
         { name: "show_dishwasher", selector: { boolean: {} } },
         { name: "power_entity", selector: { entity: { domain: "sensor" } } },
       ];
+      if (this._hass) this._addChristmas();
       this._form.addEventListener("value-changed", (ev) => {
         const config = { ...this._config, ...ev.detail.value };
         if (!config.power_entity) delete config.power_entity;
+        if (config.christmas === "auto") delete config.christmas;
         const e = new Event("config-changed", { bubbles: true, composed: true });
         e.detail = { config };
         this.dispatchEvent(e);
       });
       this.appendChild(this._form);
     }
-    this._form.data = { show_programs: true, show_dishwasher: true, ...this._config };
+    this._form.data = { show_programs: true, show_dishwasher: true, ...this._config,
+      christmas: this._config.christmas === true ? "on" : this._config.christmas === false ? "off" : (this._config.christmas || "auto") };
     if (this._hass) this._form.hass = this._hass;
   }
 }

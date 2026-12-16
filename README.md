@@ -241,12 +241,19 @@ name: Lavastoviglie          # titolo della card
 show_programs: true          # mostra la fila dei programmi
 show_dishwasher: true        # disegno della lavastoviglie in alto a sinistra
 power_entity: sensor.xxx     # sensore di potenza diverso da quello dell'integrazione
+christmas: auto              # tema di Natale: auto (1 dicembre – 6 gennaio), on, off
 colors:
   active: "#2E7DD7"          # pronta
   running: "#52dca5"         # in lavaggio
   scheduled: "#FFB300"       # partenza programmata
   finished: "#43a047"        # terminato
 ```
+
+### Tema di Natale
+
+Dal **1° dicembre al 6 gennaio** la card si veste a festa da sola: festone di lucine colorate che lampeggiano, cappello di Babbo Natale e neve sulla lavastoviglie, fiocchi che scendono e un alberello accanto al nome. Con `christmas: on` resta sempre attivo, con `christmas: off` non compare mai (si sceglie anche dall'editor visuale). Con "riduci movimento" attivo sul dispositivo lucine e neve restano ferme.
+
+![Card con il tema di Natale](images/card_natale.gif)
 
 ### Esempi
 

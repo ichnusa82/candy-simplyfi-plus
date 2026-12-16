@@ -243,12 +243,19 @@ name: Dishwasher             # card title
 show_programs: true          # show the program strip
 show_dishwasher: true        # dishwasher drawing at the top left
 power_entity: sensor.xxx     # power sensor other than the integration's one
+christmas: auto              # Christmas theme: auto (1 December – 6 January), on, off
 colors:
   active: "#2E7DD7"          # ready
   running: "#52dca5"         # washing
   scheduled: "#FFB300"       # delayed start
   finished: "#43a047"        # finished
 ```
+
+### Christmas theme
+
+From **1 December to 6 January** the card dresses up by itself: a garland of blinking coloured lights, a Santa hat and snow on the dishwasher, falling snowflakes and a small tree next to the name. With `christmas: on` it is always on, with `christmas: off` it never appears (you can also choose it in the visual editor). With "reduce motion" enabled on the device, lights and snow stay still.
+
+![Card with the Christmas theme](images/card_natale.gif)
 
 ### Examples
 
