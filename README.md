@@ -1,4 +1,4 @@
-# Candy Simply-Fi Plus
+# 🎄 Candy Simply-Fi Plus 🎄
 
 🇮🇹 **Italiano** · 🇬🇧 [English](README.en.md)
 
@@ -7,6 +7,22 @@ Integrazione personalizzata per **Home Assistant** che collega le lavastoviglie 
 Legge lo stato della lavastoviglie ogni 30 secondi (intervallo regolabile) direttamente dal suo modulo WiFi e lo mostra in Home Assistant con sensori pronti all'uso e una card per la dashboard già inclusa. Con il controllo remoto attivo sul pannello permette anche di **avviare, programmare e fermare** i lavaggi.
 
 > ⚠️ Progetto non ufficiale, non affiliato né approvato da Candy / Haier.
+
+<!-- 🎄 NATALE: blocco da togliere dopo il 6 gennaio -->
+<div align="center">
+
+🔴🟢🟡🔵🔴🟢🟡🟣🔴🟢🟡🔵🔴🟢🟡🔵
+
+### 🎅 Buone feste da Candy Simply-Fi Plus! ❄️
+
+Fino al **6 gennaio** la card si veste a festa: lucine che lampeggiano, cappello di Babbo Natale, neve e fiocchi che scendono 🎁
+
+![Card con il tema di Natale](images/card_natale.gif)
+
+🔴🟢🟡🔵🔴🟢🟡🟣🔴🟢🟡🔵🔴🟢🟡🔵
+
+</div>
+<!-- /NATALE -->
 
 [![Apri il repository nel Marketplace di Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ichnusa82&repository=candy-simplyfi-plus&category=integration)
 
@@ -35,6 +51,7 @@ Al momento Candy Simply-Fi Plus è stata provata **solo su questo modello**. Alt
 - 🔐 **Cifratura automatica**: riconosce da sola se la lavastoviglie cifra i dati e ne ricava la chiave
 - 📊 **Sensori**: stato e fase del lavaggio, programma, tempo residuo, ora di fine, avanzamento, partenza ritardata, porta, sale, brillantante, opzioni, errori
 - 🃏 **Card per la dashboard inclusa**: si installa da sola insieme all'integrazione
+- 🎄 **Tema di Natale**: dal 1° dicembre al 6 gennaio la card si addobba da sola (lucine, neve, cappello di Babbo Natale)
 - ⚡ **Consumi e costo**: collega un sensore di potenza (presa smart, anche in kW) per avere *Potenza*, *In consumo*, *Energia ciclo* (kWh per ogni lavaggio) e, con il prezzo dell'energia, il *Costo ciclo* in €
 - 📈 **Statistiche**: lavaggi totali e per programma, data dell'ultimo lavaggio, consumo medio per programma
 - 🧽 **Manutenzione**: conta i lavaggi dall'ultima pulizia del **filtro** e dall'ultimo lavaggio con il **curalavastoviglie** e avvisa quando è ora di farli; un pulsante azzera ciascun contatore
@@ -396,6 +413,20 @@ Chi avvia la lavastoviglie da remoto è responsabile di averla caricata corretta
 L'autore non è responsabile per malfunzionamenti, danni all'apparecchio, perdita di garanzia o altri problemi derivanti dall'uso del software.
 
 Questo progetto non contiene codice, firmware o materiale grafico di Candy / Haier.
+
+<!-- 🎄 NATALE -->
+<div align="center">
+
+🔴🟢🟡🔵🔴🟢🟡🟣🔴🟢🟡🔵🔴🟢🟡🔵
+
+🎄 **Buon Natale e felice anno nuovo!** 🎆🥂
+
+*Che le vostre stoviglie brillino come le luci dell'albero* ✨🍽️
+
+🔴🟢🟡🔵🔴🟢🟡🟣🔴🟢🟡🔵🔴🟢🟡🔵
+
+</div>
+<!-- /NATALE -->
 
 ## Licenza
 

@@ -1,4 +1,4 @@
-# Candy Simply-Fi Plus
+# 🎄 Candy Simply-Fi Plus 🎄
 
 🇮🇹 [Italiano](README.md) · 🇬🇧 **English**
 
@@ -7,6 +7,22 @@ Custom integration for **Home Assistant** that connects **Candy simply-Fi** dish
 It reads the dishwasher status every 30 seconds (adjustable) directly from its WiFi module and shows it in Home Assistant with ready-to-use sensors and a built-in dashboard card. With remote control enabled on the panel it can also **start, schedule and stop** washes.
 
 > ⚠️ Unofficial project, not affiliated with or endorsed by Candy / Haier.
+
+<!-- 🎄 CHRISTMAS: block to remove after 6 January -->
+<div align="center">
+
+🔴🟢🟡🔵🔴🟢🟡🟣🔴🟢🟡🔵🔴🟢🟡🔵
+
+### 🎅 Happy holidays from Candy Simply-Fi Plus! ❄️
+
+Until **6 January** the card dresses up for the holidays: blinking lights, a Santa hat, snow and falling snowflakes 🎁
+
+![Card with the Christmas theme](images/card_natale.gif)
+
+🔴🟢🟡🔵🔴🟢🟡🟣🔴🟢🟡🔵🔴🟢🟡🔵
+
+</div>
+<!-- /CHRISTMAS -->
 
 [![Open the repository in the Home Assistant Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ichnusa82&repository=candy-simplyfi-plus&category=integration)
 
@@ -35,6 +51,7 @@ So far Candy Simply-Fi Plus has been tested **on this model only**. Other Candy 
 - 🔐 **Automatic encryption handling**: detects whether the dishwasher encrypts its data and recovers the key by itself
 - 📊 **Sensors**: wash state and phase, program, remaining time, end time, progress, delayed start, door, salt, rinse aid, options, errors
 - 🃏 **Built-in dashboard card**: installed automatically together with the integration
+- 🎄 **Christmas theme**: from 1 December to 6 January the card decorates itself (lights, snow, Santa hat)
 - ⚡ **Energy and cost**: link a power sensor (smart plug, W or kW) to get *Power*, *Consuming*, *Cycle energy* (kWh per wash) and, with the energy price, the *Cycle cost*
 - 📈 **Statistics**: total washes and per program, date of the last wash, average consumption per program
 - 🧽 **Maintenance**: counts washes since the last **filter** cleaning and since the last run with a **dishwasher cleaner**, and reminds you when it's time; a button resets each counter
@@ -398,6 +415,20 @@ Whoever starts the dishwasher remotely is responsible for having loaded it corre
 The author is not liable for malfunctions, damage to the appliance, loss of warranty or any other problem arising from the use of this software.
 
 This project contains no code, firmware or artwork from Candy / Haier.
+
+<!-- 🎄 CHRISTMAS -->
+<div align="center">
+
+🔴🟢🟡🔵🔴🟢🟡🟣🔴🟢🟡🔵🔴🟢🟡🔵
+
+🎄 **Merry Christmas and Happy New Year!** 🎆🥂
+
+*May your dishes sparkle like the lights on the tree* ✨🍽️
+
+🔴🟢🟡🔵🔴🟢🟡🟣🔴🟢🟡🔵🔴🟢🟡🔵
+
+</div>
+<!-- /CHRISTMAS -->
 
 ## License
 
